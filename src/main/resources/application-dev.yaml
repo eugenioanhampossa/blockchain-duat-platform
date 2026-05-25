@@ -1,0 +1,14 @@
+api:
+  info:
+    title: Blockchain DUAT Platform API
+    description: Ambiente de desenvolvimento
+    version: 0.0.1
+    contactName: Gestão de Terras Team
+    contactEmail: suporte@gestaoterras.com
+    contactUrl: https://gestaoterras.com
+
+logging:
+  level:
+    com.gestaoterras: DEBUG
+    org.springframework.security: INFO
+

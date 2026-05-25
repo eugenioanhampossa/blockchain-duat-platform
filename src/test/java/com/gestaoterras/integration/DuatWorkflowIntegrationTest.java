@@ -1,0 +1,97 @@
+package com.gestaoterras.integration;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
+
+    @Test
+    void shouldSubmitAnalyzeApproveAndPublishDuat() throws Exception {
+        String superAdminToken = loginAndGetAccessToken("superadmin", "ChangeMe123!");
+
+        String supervisorBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "username", "supervisor1",
+                "email", "supervisor1@test.com",
+                "fullName", "Supervisor One",
+                "password", "Password123!",
+                "role", "SUPERVISOR"
+        ));
+
+        mockMvc.perform(post("/api/auth/users")
+                        .header("Authorization", "Bearer " + superAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(supervisorBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.role").value("SUPERVISOR"));
+
+        String tecnicoBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "username", "tecnico1",
+                "email", "tecnico1@test.com",
+                "fullName", "Tecnico One",
+                "password", "Password123!"
+        ));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(tecnicoBody))
+                .andExpect(status().isCreated());
+
+        String tecnicoToken = loginAndGetAccessToken("tecnico1", "Password123!");
+        String supervisorToken = loginAndGetAccessToken("supervisor1", "Password123!");
+
+        String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "nomeTitular", "Maria Silva",
+                "provincia", "Maputo",
+                "distrito", "Boane",
+                "bairro", "Matola Rio",
+                "quarteirao", "Q1",
+                "numeroTerreno", "T-100",
+                "area", 1500.50,
+                "coordenadas", "-25.9200,32.5000"
+        ));
+
+        String submitResponse = mockMvc.perform(post("/api/duats")
+                        .header("Authorization", "Bearer " + tecnicoToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(duatBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.status").value("SUBMETIDO"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        JsonNode submitJson = objectMapper.readTree(submitResponse);
+        String duatId = submitJson.path("data").path("id").asText();
+        String numeroDuat = submitJson.path("data").path("numeroDuat").asText();
+
+        mockMvc.perform(post("/api/duats/" + duatId + "/analysis")
+                        .header("Authorization", "Bearer " + supervisorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"details\":\"Iniciado\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("EM_ANALISE"));
+
+        mockMvc.perform(post("/api/duats/" + duatId + "/approve")
+                        .header("Authorization", "Bearer " + supervisorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"details\":\"Aprovado\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("APROVADO"));
+
+        mockMvc.perform(get("/api/public/duats").param("numeroDuat", numeroDuat))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[0].status").value("APROVADO"));
+
+        mockMvc.perform(get("/api/duats/" + duatId + "/audit")
+                        .header("Authorization", "Bearer " + supervisorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(3));
+    }
+}
+

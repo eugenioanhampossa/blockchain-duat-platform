@@ -1,0 +1,192 @@
+package com.gestaoterras.application.duat;
+
+import com.gestaoterras.application.common.Actor;
+import com.gestaoterras.domain.audit.AuditAction;
+import com.gestaoterras.domain.audit.AuditEntry;
+import com.gestaoterras.domain.audit.AuditEntryRepository;
+import com.gestaoterras.domain.blockchain.BlockchainCommand;
+import com.gestaoterras.domain.blockchain.BlockchainPort;
+import com.gestaoterras.domain.duat.Duat;
+import com.gestaoterras.domain.duat.DuatAction;
+import com.gestaoterras.domain.duat.DuatNumberGenerator;
+import com.gestaoterras.domain.duat.DuatRepository;
+import com.gestaoterras.domain.duat.DuatSearchCriteria;
+import com.gestaoterras.domain.duat.DuatStateMachine;
+import com.gestaoterras.domain.duat.DuatStatus;
+import com.gestaoterras.domain.exception.DuatNotFoundException;
+import com.gestaoterras.domain.exception.ForbiddenOperationException;
+import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
+import org.springframework.data.domain.Page;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional
+public class DuatService {
+
+    private final DuatRepository duatRepository;
+    private final DuatNumberGenerator duatNumberGenerator;
+    private final AuditEntryRepository auditEntryRepository;
+    private final BlockchainPort blockchainPort;
+    private final DuatStateMachine duatStateMachine;
+
+    public DuatService(DuatRepository duatRepository,
+                       DuatNumberGenerator duatNumberGenerator,
+                       AuditEntryRepository auditEntryRepository,
+                       BlockchainPort blockchainPort,
+                       DuatStateMachine duatStateMachine) {
+        this.duatRepository = duatRepository;
+        this.duatNumberGenerator = duatNumberGenerator;
+        this.auditEntryRepository = auditEntryRepository;
+        this.blockchainPort = blockchainPort;
+        this.duatStateMachine = duatStateMachine;
+    }
+
+    @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
+    public Duat submit(SubmitDuatCommand command, Actor actor) {
+        Duat duat = Duat.submit(
+                duatNumberGenerator.nextNumber(),
+                command.nomeTitular(),
+                command.provincia(),
+                command.distrito(),
+                command.bairro(),
+                command.quarteirao(),
+                command.numeroTerreno(),
+                command.area(),
+                command.coordenadas(),
+                actor.id()
+        );
+        Duat saved = duatRepository.save(duat);
+        record(saved, actor, AuditAction.SUBMIT, null, saved.getStatus(), "DUAT submetido", true);
+        return saved;
+    }
+
+    @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
+    public Duat update(UUID duatId, UpdateDuatCommand command, Actor actor) {
+        Duat duat = loadDuat(duatId);
+        validateUpdatePermission(duat, actor);
+        DuatStatus previousStatus = duat.getStatus();
+        boolean ownerChanged = duat.hasOwnerChanged(command.nomeTitular());
+        duat.updateDetails(
+                command.nomeTitular(),
+                command.provincia(),
+                command.distrito(),
+                command.bairro(),
+                command.quarteirao(),
+                command.numeroTerreno(),
+                command.area(),
+                command.coordenadas()
+        );
+
+        DuatStatus newStatus = previousStatus;
+        if (previousStatus == DuatStatus.PENDENTE_DE_CORRECCAO) {
+            newStatus = duatStateMachine.transition(previousStatus, DuatAction.RESUBMIT);
+            duat.changeStatus(newStatus);
+        } else if (ownerChanged && duatStateMachine.canTransition(previousStatus, DuatAction.OWNER_CHANGE)) {
+            newStatus = duatStateMachine.transition(previousStatus, DuatAction.OWNER_CHANGE);
+            duat.changeStatus(newStatus);
+        }
+
+        Duat saved = duatRepository.save(duat);
+        record(saved, actor, AuditAction.UPDATE, previousStatus, newStatus, "DUAT actualizado", true);
+        return saved;
+    }
+
+    @PreAuthorize("hasAnyRole('SUPERVISOR','SUPER_ADMIN')")
+    public Duat startAnalysis(UUID duatId, ChangeDuatStateCommand command, Actor actor) {
+        return changeState(duatId, actor, DuatAction.START_ANALYSIS, AuditAction.START_ANALYSIS, command.details(), false);
+    }
+
+    @PreAuthorize("hasAnyRole('SUPERVISOR','SUPER_ADMIN')")
+    public Duat approve(UUID duatId, ChangeDuatStateCommand command, Actor actor) {
+        return changeState(duatId, actor, DuatAction.APPROVE, AuditAction.APPROVE, command.details(), true);
+    }
+
+    @PreAuthorize("hasAnyRole('SUPERVISOR','SUPER_ADMIN')")
+    public Duat reject(UUID duatId, ChangeDuatStateCommand command, Actor actor) {
+        return changeState(duatId, actor, DuatAction.REJECT, AuditAction.REJECT, command.details(), true);
+    }
+
+    @PreAuthorize("hasAnyRole('SUPERVISOR','SUPER_ADMIN')")
+    public Duat requestCorrection(UUID duatId, ChangeDuatStateCommand command, Actor actor) {
+        return changeState(duatId, actor, DuatAction.REQUEST_CORRECTION, AuditAction.REQUEST_CORRECTION, command.details(), true);
+    }
+
+    @PreAuthorize("hasAnyRole('SUPERVISOR','SUPER_ADMIN')")
+    public Duat finalizeProcess(UUID duatId, ChangeDuatStateCommand command, Actor actor) {
+        return changeState(duatId, actor, DuatAction.FINALIZE, AuditAction.FINALIZE, command.details(), true);
+    }
+
+    @Transactional(readOnly = true)
+    public Duat getById(UUID duatId) {
+        return loadDuat(duatId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Duat> search(DuatSearchCriteria criteria) {
+        return duatRepository.search(criteria);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AuditEntry> history(UUID duatId) {
+        loadDuat(duatId);
+        return auditEntryRepository.findByDuatId(duatId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Duat> findByStatus(DuatStatus status) {
+        return duatRepository.findByStatus(status);
+    }
+
+    private Duat changeState(UUID duatId,
+                             Actor actor,
+                             DuatAction action,
+                             AuditAction auditAction,
+                             String details,
+                             boolean recordOnBlockchain) {
+        Duat duat = loadDuat(duatId);
+        DuatStatus previousStatus = duat.getStatus();
+        DuatStatus newStatus = duatStateMachine.transition(previousStatus, action);
+        duat.changeStatus(newStatus);
+        Duat saved = duatRepository.save(duat);
+        record(saved, actor, auditAction, previousStatus, newStatus, details, recordOnBlockchain);
+        return saved;
+    }
+
+    private void validateUpdatePermission(Duat duat, Actor actor) {
+        if (actor.isSuperAdmin()) {
+            return;
+        }
+        if (!actor.isTecnico()) {
+            throw new UnauthorizedStateChangeException("Only TECNICO or SUPER_ADMIN can update DUAT data");
+        }
+        if (!duat.isOwnedBy(actor.id())) {
+            throw new ForbiddenOperationException("TECNICO can only update their own DUAT processes");
+        }
+        if (duat.getStatus() != DuatStatus.SUBMETIDO && duat.getStatus() != DuatStatus.PENDENTE_DE_CORRECCAO) {
+            throw new UnauthorizedStateChangeException("DUAT can only be updated while SUBMETIDO or PENDENTE_DE_CORRECCAO");
+        }
+    }
+
+    private void record(Duat duat,
+                        Actor actor,
+                        AuditAction action,
+                        DuatStatus previousState,
+                        DuatStatus newState,
+                        String details,
+                        boolean recordOnBlockchain) {
+        auditEntryRepository.save(AuditEntry.create(duat.getId(), actor.id(), action, previousState, newState, details));
+        if (recordOnBlockchain) {
+            blockchainPort.append(BlockchainCommand.create(action.name(), duat.getId(), actor.id()));
+        }
+    }
+
+    private Duat loadDuat(UUID duatId) {
+        return duatRepository.findById(duatId).orElseThrow(() -> new DuatNotFoundException(duatId));
+    }
+}
+
