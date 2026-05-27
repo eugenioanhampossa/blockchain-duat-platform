@@ -7,6 +7,7 @@ import com.gestaoterras.domain.duat.DuatStatus;
 import com.gestaoterras.infrastructure.persistence.mapper.DuatPersistenceMapper;
 import com.gestaoterras.infrastructure.persistence.repository.DuatSpecifications;
 import com.gestaoterras.infrastructure.persistence.repository.SpringDataDuatRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Repository;
 
@@ -15,15 +16,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
+@RequiredArgsConstructor
 public class DuatRepositoryAdapter implements DuatRepository {
 
     private final SpringDataDuatRepository repository;
     private final DuatPersistenceMapper mapper;
 
-    public DuatRepositoryAdapter(SpringDataDuatRepository repository, DuatPersistenceMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
-    }
 
     @Override
     public Duat save(Duat duat) {

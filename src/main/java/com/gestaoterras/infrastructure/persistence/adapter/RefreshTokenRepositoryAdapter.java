@@ -4,21 +4,19 @@ import com.gestaoterras.domain.user.RefreshToken;
 import com.gestaoterras.domain.user.RefreshTokenRepository;
 import com.gestaoterras.infrastructure.persistence.mapper.RefreshTokenPersistenceMapper;
 import com.gestaoterras.infrastructure.persistence.repository.SpringDataRefreshTokenRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 import java.util.UUID;
 
 @Repository
+@RequiredArgsConstructor
 public class RefreshTokenRepositoryAdapter implements RefreshTokenRepository {
 
     private final SpringDataRefreshTokenRepository repository;
     private final RefreshTokenPersistenceMapper mapper;
 
-    public RefreshTokenRepositoryAdapter(SpringDataRefreshTokenRepository repository, RefreshTokenPersistenceMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
-    }
 
     @Override
     public RefreshToken save(RefreshToken refreshToken) {
@@ -32,7 +30,7 @@ public class RefreshTokenRepositoryAdapter implements RefreshTokenRepository {
 
     @Override
     public void revokeAllByUserId(UUID userId) {
-        repository.findByUserId(userId).forEach(entity -> {
+        repository.findByUser_Id(userId).forEach(entity -> {
             entity.setRevokedAt(java.time.Instant.now());
             repository.save(entity);
         });

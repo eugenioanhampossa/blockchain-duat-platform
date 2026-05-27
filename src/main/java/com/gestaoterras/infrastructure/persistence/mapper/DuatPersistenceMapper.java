@@ -1,15 +1,29 @@
 package com.gestaoterras.infrastructure.persistence.mapper;
 
-import com.gestaoterras.domain.duat.Duat;
-import com.gestaoterras.infrastructure.persistence.entity.DuatJpaEntity;
+import com.gestaoterras.infrastructure.persistence.entity.Duat;
+import com.gestaoterras.infrastructure.persistence.entity.User;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
+
+import java.util.UUID;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface DuatPersistenceMapper {
 
-    Duat toDomain(DuatJpaEntity entity);
+    @Mapping(target = "submittedBy", source = "submittedByUser.id")
+    com.gestaoterras.domain.duat.Duat toDomain(Duat entity);
 
-    DuatJpaEntity toEntity(Duat duat);
+    @Mapping(target = "submittedByUser", source = "submittedBy")
+    Duat toEntity(com.gestaoterras.domain.duat.Duat duat);
+
+    default User map(UUID userId) {
+        if (userId == null) {
+            return null;
+        }
+        User user = new User();
+        user.setId(userId);
+        return user;
+    }
 }
 

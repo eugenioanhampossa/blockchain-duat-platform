@@ -16,6 +16,8 @@ import com.gestaoterras.domain.duat.DuatStatus;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
 import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,8 @@ import java.util.UUID;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
+@Slf4j
 public class DuatService {
 
     private final DuatRepository duatRepository;
@@ -34,34 +38,23 @@ public class DuatService {
     private final BlockchainPort blockchainPort;
     private final DuatStateMachine duatStateMachine;
 
-    public DuatService(DuatRepository duatRepository,
-                       DuatNumberGenerator duatNumberGenerator,
-                       AuditEntryRepository auditEntryRepository,
-                       BlockchainPort blockchainPort,
-                       DuatStateMachine duatStateMachine) {
-        this.duatRepository = duatRepository;
-        this.duatNumberGenerator = duatNumberGenerator;
-        this.auditEntryRepository = auditEntryRepository;
-        this.blockchainPort = blockchainPort;
-        this.duatStateMachine = duatStateMachine;
-    }
-
     @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
     public Duat submit(SubmitDuatCommand command, Actor actor) {
         Duat duat = Duat.submit(
                 duatNumberGenerator.nextNumber(),
-                command.nomeTitular(),
-                command.provincia(),
-                command.distrito(),
-                command.bairro(),
-                command.quarteirao(),
-                command.numeroTerreno(),
+                command.ownerName(),
+                command.province(),
+                command.district(),
+                command.neighborhood(),
+                command.block(),
+                command.landPlotNumber(),
                 command.area(),
-                command.coordenadas(),
+                command.coordinates(),
                 actor.id()
         );
         Duat saved = duatRepository.save(duat);
         record(saved, actor, AuditAction.SUBMIT, null, saved.getStatus(), "DUAT submetido", true);
+        log.info("DUAT {} submitted by actor {} with status {}", saved.getId(), actor.id(), saved.getStatus());
         return saved;
     }
 
@@ -70,16 +63,16 @@ public class DuatService {
         Duat duat = loadDuat(duatId);
         validateUpdatePermission(duat, actor);
         DuatStatus previousStatus = duat.getStatus();
-        boolean ownerChanged = duat.hasOwnerChanged(command.nomeTitular());
+        boolean ownerChanged = duat.hasOwnerChanged(command.ownerName());
         duat.updateDetails(
-                command.nomeTitular(),
-                command.provincia(),
-                command.distrito(),
-                command.bairro(),
-                command.quarteirao(),
-                command.numeroTerreno(),
+                command.ownerName(),
+                command.province(),
+                command.district(),
+                command.neighborhood(),
+                command.block(),
+                command.landPlotNumber(),
                 command.area(),
-                command.coordenadas()
+                command.coordinates()
         );
 
         DuatStatus newStatus = previousStatus;
@@ -93,6 +86,7 @@ public class DuatService {
 
         Duat saved = duatRepository.save(duat);
         record(saved, actor, AuditAction.UPDATE, previousStatus, newStatus, "DUAT actualizado", true);
+        log.info("DUAT {} updated by actor {} from {} to {}", saved.getId(), actor.id(), previousStatus, newStatus);
         return saved;
     }
 
@@ -128,6 +122,7 @@ public class DuatService {
 
     @Transactional(readOnly = true)
     public Page<Duat> search(DuatSearchCriteria criteria) {
+        log.debug("Searching DUAT records with filters ownerName={}, duatNumber={}, status={}, publicOnly={}", criteria.ownerName(), criteria.duatNumber(), criteria.status(), criteria.publicOnly());
         return duatRepository.search(criteria);
     }
 
@@ -154,6 +149,7 @@ public class DuatService {
         duat.changeStatus(newStatus);
         Duat saved = duatRepository.save(duat);
         record(saved, actor, auditAction, previousStatus, newStatus, details, recordOnBlockchain);
+        log.info("DUAT {} transitioned by actor {} from {} to {} through {}", saved.getId(), actor.id(), previousStatus, newStatus, action);
         return saved;
     }
 
@@ -189,4 +185,3 @@ public class DuatService {
         return duatRepository.findById(duatId).orElseThrow(() -> new DuatNotFoundException(duatId));
     }
 }
-

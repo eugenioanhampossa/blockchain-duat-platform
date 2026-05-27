@@ -1,13 +1,13 @@
 package com.gestaoterras.infrastructure.persistence.repository;
 
-import com.gestaoterras.infrastructure.persistence.entity.DocumentMetadataJpaEntity;
+import com.gestaoterras.infrastructure.persistence.entity.DocumentMetadata;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 import java.util.UUID;
 
-public interface SpringDataDocumentRepository extends JpaRepository<DocumentMetadataJpaEntity, UUID> {
+public interface SpringDataDocumentRepository extends JpaRepository<DocumentMetadata, UUID> {
 
-    List<DocumentMetadataJpaEntity> findByDuatId(UUID duatId);
+    List<DocumentMetadata> findByDuat_Id(UUID duatId);
 }
 

@@ -12,38 +12,29 @@ import com.gestaoterras.domain.report.ReportContent;
 import com.gestaoterras.domain.report.ReportFormat;
 import com.gestaoterras.domain.report.ReportGeneratorPort;
 import com.gestaoterras.domain.report.ReportType;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Service
+@Slf4j
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ReportService {
 
     private final DuatRepository duatRepository;
     private final AuditEntryRepository auditEntryRepository;
-    private final Map<ReportFormat, ReportGeneratorPort> generators;
-
-    public ReportService(DuatRepository duatRepository,
-                         AuditEntryRepository auditEntryRepository,
-                         List<ReportGeneratorPort> reportGenerators) {
-        this.duatRepository = duatRepository;
-        this.auditEntryRepository = auditEntryRepository;
-        this.generators = new EnumMap<>(ReportFormat.class);
-        reportGenerators.forEach(generator -> this.generators.put(generator.format(), generator));
-    }
+    private final List<ReportGeneratorPort> reportGenerators;
 
     @PreAuthorize("hasAnyRole('SUPERVISOR','SUPER_ADMIN')")
     public ReportContent generate(ReportType reportType, ReportFormat format, UUID duatId) {
-        ReportGeneratorPort generator = generators.get(format);
-        if (generator == null) {
-            throw new IllegalArgumentException("Unsupported report format: " + format);
-        }
+        ReportGeneratorPort generator = resolveGenerator(format);
+        log.info("Generating report type={} format={} duatId={}", reportType, format, duatId);
 
         return switch (reportType) {
             case APPROVED -> generator.generate(reportType, mapDuatRows(List.of(DuatStatus.APROVADO, DuatStatus.FINALIZADO)));
@@ -51,6 +42,13 @@ public class ReportService {
             case PENDING -> generator.generate(reportType, mapDuatRows(List.of(DuatStatus.SUBMETIDO, DuatStatus.EM_ANALISE, DuatStatus.PENDENTE_DE_CORRECCAO, DuatStatus.ACTUALIZADO)));
             case ACTIVITY_HISTORY -> generator.generate(reportType, mapActivityRows(duatId));
         };
+    }
+
+    private ReportGeneratorPort resolveGenerator(ReportFormat format) {
+        return reportGenerators.stream()
+                .filter(generator -> generator.format() == format)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported report format: " + format));
     }
 
     private List<DuatReportRow> mapDuatRows(List<DuatStatus> statuses) {
@@ -66,7 +64,7 @@ public class ReportService {
                 .map(entry -> {
                     Duat duat = duatRepository.findById(entry.getDuatId()).orElseThrow(() -> new DuatNotFoundException(entry.getDuatId()));
                     return new ActivityReportRow(
-                            duat.getNumeroDuat(),
+                            duat.getDuatNumber(),
                             entry.getAction().name(),
                             entry.getPreviousState() == null ? null : entry.getPreviousState().name(),
                             entry.getNewState() == null ? null : entry.getNewState().name(),
@@ -80,12 +78,12 @@ public class ReportService {
 
     private DuatReportRow toDuatReportRow(Duat duat) {
         return new DuatReportRow(
-                duat.getNumeroDuat(),
-                duat.getNomeTitular(),
-                duat.getProvincia(),
-                duat.getDistrito(),
-                duat.getBairro(),
-                duat.getNumeroTerreno(),
+                duat.getDuatNumber(),
+                duat.getOwnerName(),
+                duat.getProvince(),
+                duat.getDistrict(),
+                duat.getNeighborhood(),
+                duat.getLandPlotNumber(),
                 duat.getArea(),
                 duat.getStatus().name(),
                 duat.getCreatedAt(),
@@ -93,4 +91,3 @@ public class ReportService {
         );
     }
 }
-

@@ -1,10 +1,12 @@
 package com.gestaoterras.application.user;
 
-import com.gestaoterras.domain.exception.UserAlreadyExistsException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
+import com.gestaoterras.domain.exception.UserAlreadyExistsException;
 import com.gestaoterras.domain.user.Role;
 import com.gestaoterras.domain.user.User;
 import com.gestaoterras.domain.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,38 +17,42 @@ import java.util.UUID;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     public User registerPublicTecnico(RegisterUserCommand command) {
         Role role = command.role() == null ? Role.TECNICO : command.role();
         if (role != Role.TECNICO) {
             throw new ForbiddenOperationException("Public registration is only available for TECNICO");
         }
-        return createUser(command.username(), command.email(), command.fullName(), command.password(), role);
+        User user = createUser(command.username(), command.email(), command.fullName(), command.password(), role);
+        log.info("Public TECNICO user {} created", user.getUsername());
+        return user;
     }
 
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     public User registerPrivilegedUser(RegisterUserCommand command) {
         Role role = command.role() == null ? Role.TECNICO : command.role();
-        return createUser(command.username(), command.email(), command.fullName(), command.password(), role);
+        User user = createUser(command.username(), command.email(), command.fullName(), command.password(), role);
+        log.info("Privileged user {} created with role {}", user.getUsername(), user.getRole());
+        return user;
     }
 
     public User bootstrapSuperAdmin(String username, String email, String fullName, String password) {
         if (userRepository.existsByRole(Role.SUPER_ADMIN)) {
+            log.debug("Super admin already exists, bootstrap skipped");
             return userRepository.findAll().stream()
                     .filter(user -> user.getRole() == Role.SUPER_ADMIN)
                     .findFirst()
                     .orElseThrow();
         }
-        return createUser(username, email, fullName, password, Role.SUPER_ADMIN);
+        User superAdmin = createUser(username, email, fullName, password, Role.SUPER_ADMIN);
+        log.info("Bootstrap super admin {} created", superAdmin.getUsername());
+        return superAdmin;
     }
 
     @Transactional(readOnly = true)
@@ -76,5 +82,3 @@ public class UserService {
         return userRepository.save(user);
     }
 }
-
-

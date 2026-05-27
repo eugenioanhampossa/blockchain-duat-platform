@@ -7,6 +7,7 @@ import com.gestaoterras.domain.report.ReportFormat;
 import com.gestaoterras.domain.report.ReportGeneratorPort;
 import com.gestaoterras.domain.report.ReportRow;
 import com.gestaoterras.domain.report.ReportType;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -18,6 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Component
+@Slf4j
 public class ExcelReportGenerator implements ReportGeneratorPort {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_INSTANT;
@@ -36,12 +38,12 @@ public class ExcelReportGenerator implements ReportGeneratorPort {
                 for (int index = 0; index < rows.size(); index++) {
                     DuatReportRow duat = (DuatReportRow) rows.get(index);
                     createRow(sheet, index + 1,
-                            String.valueOf(duat.numeroDuat()),
-                            duat.nomeTitular(),
-                            duat.provincia(),
-                            duat.distrito(),
-                            duat.bairro(),
-                            duat.numeroTerreno(),
+                            String.valueOf(duat.duatNumber()),
+                            duat.ownerName(),
+                            duat.province(),
+                            duat.district(),
+                            duat.neighborhood(),
+                            duat.landPlotNumber(),
                             duat.area().toPlainString(),
                             duat.status(),
                             FORMATTER.format(duat.createdAt()),
@@ -52,7 +54,7 @@ public class ExcelReportGenerator implements ReportGeneratorPort {
                 for (int index = 0; index < rows.size(); index++) {
                     ActivityReportRow activity = (ActivityReportRow) rows.get(index);
                     createRow(sheet, index + 1,
-                            String.valueOf(activity.numeroDuat()),
+                            String.valueOf(activity.duatNumber()),
                             activity.action(),
                             activity.previousState(),
                             activity.newState(),
@@ -65,8 +67,10 @@ public class ExcelReportGenerator implements ReportGeneratorPort {
                 sheet.autoSizeColumn(i);
             }
             workbook.write(outputStream);
+            log.debug("Generated Excel report type={} rows={}", reportType, rows.size());
             return new ReportContent(reportType.name().toLowerCase() + ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", outputStream.toByteArray());
         } catch (IOException ex) {
+            log.error("Failed to generate Excel report type={}", reportType, ex);
             throw new IllegalStateException("Failed to generate Excel report", ex);
         }
     }
@@ -78,4 +82,3 @@ public class ExcelReportGenerator implements ReportGeneratorPort {
         }
     }
 }
-

@@ -4,6 +4,7 @@ import com.gestaoterras.domain.document.DocumentMetadata;
 import com.gestaoterras.domain.document.DocumentRepository;
 import com.gestaoterras.infrastructure.persistence.mapper.DocumentPersistenceMapper;
 import com.gestaoterras.infrastructure.persistence.repository.SpringDataDocumentRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -11,15 +12,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
+@RequiredArgsConstructor
 public class DocumentRepositoryAdapter implements DocumentRepository {
 
     private final SpringDataDocumentRepository repository;
     private final DocumentPersistenceMapper mapper;
 
-    public DocumentRepositoryAdapter(SpringDataDocumentRepository repository, DocumentPersistenceMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
-    }
 
     @Override
     public DocumentMetadata save(DocumentMetadata documentMetadata) {
@@ -33,7 +31,7 @@ public class DocumentRepositoryAdapter implements DocumentRepository {
 
     @Override
     public List<DocumentMetadata> findByDuatId(UUID duatId) {
-        return repository.findByDuatId(duatId).stream().map(mapper::toDomain).toList();
+        return repository.findByDuat_Id(duatId).stream().map(mapper::toDomain).toList();
     }
 }
 

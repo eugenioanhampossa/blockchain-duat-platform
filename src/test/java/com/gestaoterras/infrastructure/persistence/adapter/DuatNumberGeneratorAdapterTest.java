@@ -1,6 +1,6 @@
 package com.gestaoterras.infrastructure.persistence.adapter;
 
-import com.gestaoterras.infrastructure.persistence.entity.DuatSequenceJpaEntity;
+import com.gestaoterras.infrastructure.persistence.entity.DuatSequence;
 import com.gestaoterras.infrastructure.persistence.repository.SpringDataDuatSequenceRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,12 +26,12 @@ class DuatNumberGeneratorAdapterTest {
 
     @Test
     void shouldIncrementSequentialNumber() {
-        DuatSequenceJpaEntity entity = new DuatSequenceJpaEntity();
+        DuatSequence entity = new DuatSequence();
         entity.setName("DEFAULT");
         entity.setLastValue(99L);
 
         when(repository.findByNameForUpdate("DEFAULT")).thenReturn(Optional.of(entity));
-        when(repository.save(any(DuatSequenceJpaEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(repository.save(any(DuatSequence.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         long next = adapter.nextNumber();
 

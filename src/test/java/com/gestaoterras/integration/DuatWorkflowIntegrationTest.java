@@ -46,14 +46,14 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
         String supervisorToken = loginAndGetAccessToken("supervisor1", "Password123!");
 
         String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
-                "nomeTitular", "Maria Silva",
-                "provincia", "Maputo",
-                "distrito", "Boane",
-                "bairro", "Matola Rio",
-                "quarteirao", "Q1",
-                "numeroTerreno", "T-100",
+                "ownerName", "Maria Silva",
+                "province", "Maputo",
+                "district", "Boane",
+                "neighborhood", "Matola Rio",
+                "block", "Q1",
+                "landPlotNumber", "T-100",
                 "area", 1500.50,
-                "coordenadas", "-25.9200,32.5000"
+                "coordinates", "-25.9200,32.5000"
         ));
 
         String submitResponse = mockMvc.perform(post("/api/duats")
@@ -68,7 +68,7 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
 
         JsonNode submitJson = objectMapper.readTree(submitResponse);
         String duatId = submitJson.path("data").path("id").asText();
-        String numeroDuat = submitJson.path("data").path("numeroDuat").asText();
+        String duatNumber = submitJson.path("data").path("duatNumber").asText();
 
         mockMvc.perform(post("/api/duats/" + duatId + "/analysis")
                         .header("Authorization", "Bearer " + supervisorToken)
@@ -84,7 +84,7 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("APROVADO"));
 
-        mockMvc.perform(get("/api/public/duats").param("numeroDuat", numeroDuat))
+        mockMvc.perform(get("/api/public/duats").param("duatNumber", duatNumber))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[0].status").value("APROVADO"));
 
@@ -94,4 +94,3 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.data.length()").value(3));
     }
 }
-

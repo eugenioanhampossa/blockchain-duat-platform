@@ -7,6 +7,8 @@ import com.gestaoterras.domain.user.RefreshTokenRepository;
 import com.gestaoterras.domain.user.Role;
 import com.gestaoterras.domain.user.User;
 import com.gestaoterras.domain.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ import java.util.UUID;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
+@Slf4j
 public class AuthService {
 
     private final UserService userService;
@@ -23,18 +27,6 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
-
-    public AuthService(UserService userService,
-                       UserRepository userRepository,
-                       RefreshTokenRepository refreshTokenRepository,
-                       PasswordEncoder passwordEncoder,
-                       TokenService tokenService) {
-        this.userService = userService;
-        this.userRepository = userRepository;
-        this.refreshTokenRepository = refreshTokenRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.tokenService = tokenService;
-    }
 
     public User registerPublic(RegisterUserCommand command) {
         RegisterUserCommand tecnicoCommand = new RegisterUserCommand(
@@ -44,11 +36,15 @@ public class AuthService {
                 command.password(),
                 Role.TECNICO
         );
-        return userService.registerPublicTecnico(tecnicoCommand);
+        User user = userService.registerPublicTecnico(tecnicoCommand);
+        log.info("Public user {} registered with role {}", user.getUsername(), user.getRole());
+        return user;
     }
 
     public User registerPrivileged(RegisterUserCommand command) {
-        return userService.registerPrivilegedUser(command);
+        User user = userService.registerPrivilegedUser(command);
+        log.info("Privileged user {} registered with role {}", user.getUsername(), user.getRole());
+        return user;
     }
 
     public AuthTokens login(LoginCommand command) {
@@ -57,11 +53,14 @@ public class AuthService {
                 .orElseThrow(() -> new AuthenticationFailedException("Invalid credentials"));
 
         if (!passwordEncoder.matches(command.password(), user.getPasswordHash())) {
+            log.warn("Authentication failed for username {}", command.username());
             throw new AuthenticationFailedException("Invalid credentials");
         }
 
         refreshTokenRepository.revokeAllByUserId(user.getId());
-        return issueTokens(user);
+        AuthTokens tokens = issueTokens(user);
+        log.info("User {} authenticated successfully", user.getUsername());
+        return tokens;
     }
 
     public AuthTokens refresh(String refreshToken) {
@@ -70,6 +69,7 @@ public class AuthService {
                 .orElseThrow(() -> new RefreshTokenException("Refresh token not found"));
 
         if (!persistedToken.isActiveAt(Instant.now())) {
+            log.warn("Inactive refresh token used for user {}", parsedToken.userId());
             throw new RefreshTokenException("Refresh token is not active");
         }
 
@@ -79,7 +79,9 @@ public class AuthService {
 
         persistedToken.revoke();
         refreshTokenRepository.save(persistedToken);
-        return issueTokens(user);
+        AuthTokens tokens = issueTokens(user);
+        log.info("Access token refreshed for user {}", user.getUsername());
+        return tokens;
     }
 
     private AuthTokens issueTokens(User user) {
@@ -90,4 +92,3 @@ public class AuthService {
         return new AuthTokens(accessToken.token(), refreshToken.token(), accessToken.expiresAt(), refreshToken.expiresAt());
     }
 }
-

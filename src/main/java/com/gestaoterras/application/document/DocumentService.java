@@ -15,6 +15,8 @@ import com.gestaoterras.domain.duat.DuatStatus;
 import com.gestaoterras.domain.exception.DocumentNotFoundException;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,22 +27,14 @@ import java.util.UUID;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
+@Slf4j
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final DuatRepository duatRepository;
     private final StoragePort storagePort;
     private final AuditEntryRepository auditEntryRepository;
-
-    public DocumentService(DocumentRepository documentRepository,
-                           DuatRepository duatRepository,
-                           StoragePort storagePort,
-                           AuditEntryRepository auditEntryRepository) {
-        this.documentRepository = documentRepository;
-        this.duatRepository = duatRepository;
-        this.storagePort = storagePort;
-        this.auditEntryRepository = auditEntryRepository;
-    }
 
     @PreAuthorize("isAuthenticated()")
     public DocumentMetadata upload(UUID duatId, DocumentType documentType, MultipartFile file, Actor actor) {
@@ -59,6 +53,7 @@ public class DocumentService {
         );
         DocumentMetadata saved = documentRepository.save(documentMetadata);
         auditEntryRepository.save(AuditEntry.create(duat.getId(), actor.id(), AuditAction.DOCUMENT_UPLOAD, duat.getStatus(), duat.getStatus(), saved.getOriginalFilename()));
+        log.info("Document {} uploaded for DUAT {} by actor {}", saved.getId(), duatId, actor.id());
         return saved;
     }
 
@@ -76,9 +71,11 @@ public class DocumentService {
         Duat duat = loadDuat(documentMetadata.getDuatId());
         boolean canDownload = actor != null || duat.getStatus() == DuatStatus.APROVADO || duat.getStatus() == DuatStatus.FINALIZADO;
         if (!canDownload) {
+            log.warn("Unauthorized document download attempt for document {} and DUAT {}", documentId, duat.getId());
             throw new ForbiddenOperationException("Authentication is required to download documents for non-public DUAT records");
         }
         byte[] bytes = storagePort.read(documentMetadata.getStoragePath());
+        log.debug("Document {} downloaded", documentId);
         return new DownloadedDocument(documentMetadata.getOriginalFilename(), documentMetadata.getContentType(), bytes);
     }
 
@@ -86,4 +83,3 @@ public class DocumentService {
         return duatRepository.findById(duatId).orElseThrow(() -> new DuatNotFoundException(duatId));
     }
 }
-

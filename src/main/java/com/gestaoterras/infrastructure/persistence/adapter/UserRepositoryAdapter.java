@@ -5,6 +5,7 @@ import com.gestaoterras.domain.user.User;
 import com.gestaoterras.domain.user.UserRepository;
 import com.gestaoterras.infrastructure.persistence.mapper.UserPersistenceMapper;
 import com.gestaoterras.infrastructure.persistence.repository.SpringDataUserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,15 +13,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
+@RequiredArgsConstructor
 public class UserRepositoryAdapter implements UserRepository {
 
     private final SpringDataUserRepository repository;
     private final UserPersistenceMapper mapper;
 
-    public UserRepositoryAdapter(SpringDataUserRepository repository, UserPersistenceMapper mapper) {
-        this.repository = repository;
-        this.mapper = mapper;
-    }
 
     @Override
     public User save(User user) {

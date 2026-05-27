@@ -2,13 +2,12 @@ package com.gestaoterras.application.duat;
 
 import java.math.BigDecimal;
 
-public record SubmitDuatCommand(String nomeTitular,
-                                String provincia,
-                                String distrito,
-                                String bairro,
-                                String quarteirao,
-                                String numeroTerreno,
+public record SubmitDuatCommand(String ownerName,
+                                String province,
+                                String district,
+                                String neighborhood,
+                                String block,
+                                String landPlotNumber,
                                 BigDecimal area,
-                                String coordenadas) {
+                                String coordinates) {
 }
-

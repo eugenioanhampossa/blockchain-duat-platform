@@ -2,7 +2,7 @@ package com.gestaoterras.domain.report;
 
 import java.time.Instant;
 
-public record ActivityReportRow(long numeroDuat,
+public record ActivityReportRow(long duatNumber,
                                 String action,
                                 String previousState,
                                 String newState,
@@ -10,4 +10,3 @@ public record ActivityReportRow(long numeroDuat,
                                 String details,
                                 Instant timestamp) implements ReportRow {
 }
-

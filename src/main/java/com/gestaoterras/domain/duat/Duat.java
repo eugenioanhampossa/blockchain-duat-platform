@@ -8,15 +8,15 @@ import java.util.UUID;
 public class Duat {
 
     private UUID id;
-    private long numeroDuat;
-    private String nomeTitular;
-    private String provincia;
-    private String distrito;
-    private String bairro;
-    private String quarteirao;
-    private String numeroTerreno;
+    private long duatNumber;
+    private String ownerName;
+    private String province;
+    private String district;
+    private String neighborhood;
+    private String block;
+    private String landPlotNumber;
     private BigDecimal area;
-    private String coordenadas;
+    private String coordinates;
     private DuatStatus status;
     private UUID submittedBy;
     private Instant createdAt;
@@ -24,30 +24,30 @@ public class Duat {
     private long version;
 
     public Duat(UUID id,
-                long numeroDuat,
-                String nomeTitular,
-                String provincia,
-                String distrito,
-                String bairro,
-                String quarteirao,
-                String numeroTerreno,
+                long duatNumber,
+                String ownerName,
+                String province,
+                String district,
+                String neighborhood,
+                String block,
+                String landPlotNumber,
                 BigDecimal area,
-                String coordenadas,
+                String coordinates,
                 DuatStatus status,
                 UUID submittedBy,
                 Instant createdAt,
                 Instant updatedAt,
                 long version) {
         this.id = id;
-        this.numeroDuat = numeroDuat;
-        this.nomeTitular = nomeTitular;
-        this.provincia = provincia;
-        this.distrito = distrito;
-        this.bairro = bairro;
-        this.quarteirao = quarteirao;
-        this.numeroTerreno = numeroTerreno;
+        this.duatNumber = duatNumber;
+        this.ownerName = ownerName;
+        this.province = province;
+        this.district = district;
+        this.neighborhood = neighborhood;
+        this.block = block;
+        this.landPlotNumber = landPlotNumber;
         this.area = area;
-        this.coordenadas = coordenadas;
+        this.coordinates = coordinates;
         this.status = status;
         this.submittedBy = submittedBy;
         this.createdAt = createdAt;
@@ -55,28 +55,28 @@ public class Duat {
         this.version = version;
     }
 
-    public static Duat submit(long numeroDuat,
-                              String nomeTitular,
-                              String provincia,
-                              String distrito,
-                              String bairro,
-                              String quarteirao,
-                              String numeroTerreno,
+    public static Duat submit(long duatNumber,
+                              String ownerName,
+                              String province,
+                              String district,
+                              String neighborhood,
+                              String block,
+                              String landPlotNumber,
                               BigDecimal area,
-                              String coordenadas,
+                              String coordinates,
                               UUID submittedBy) {
         Instant now = Instant.now();
         return new Duat(
                 UUID.randomUUID(),
-                numeroDuat,
-                nomeTitular,
-                provincia,
-                distrito,
-                bairro,
-                quarteirao,
-                numeroTerreno,
+                duatNumber,
+                ownerName,
+                province,
+                district,
+                neighborhood,
+                block,
+                landPlotNumber,
                 area,
-                coordenadas,
+                coordinates,
                 DuatStatus.SUBMETIDO,
                 submittedBy,
                 now,
@@ -89,40 +89,40 @@ public class Duat {
         return id;
     }
 
-    public long getNumeroDuat() {
-        return numeroDuat;
+    public long getDuatNumber() {
+        return duatNumber;
     }
 
-    public String getNomeTitular() {
-        return nomeTitular;
+    public String getOwnerName() {
+        return ownerName;
     }
 
-    public String getProvincia() {
-        return provincia;
+    public String getProvince() {
+        return province;
     }
 
-    public String getDistrito() {
-        return distrito;
+    public String getDistrict() {
+        return district;
     }
 
-    public String getBairro() {
-        return bairro;
+    public String getNeighborhood() {
+        return neighborhood;
     }
 
-    public String getQuarteirao() {
-        return quarteirao;
+    public String getBlock() {
+        return block;
     }
 
-    public String getNumeroTerreno() {
-        return numeroTerreno;
+    public String getLandPlotNumber() {
+        return landPlotNumber;
     }
 
     public BigDecimal getArea() {
         return area;
     }
 
-    public String getCoordenadas() {
-        return coordenadas;
+    public String getCoordinates() {
+        return coordinates;
     }
 
     public DuatStatus getStatus() {
@@ -149,26 +149,26 @@ public class Duat {
         return Objects.equals(submittedBy, actorId);
     }
 
-    public boolean hasOwnerChanged(String newOwner) {
-        return !Objects.equals(nomeTitular, newOwner);
+    public boolean hasOwnerChanged(String newOwnerName) {
+        return !Objects.equals(ownerName, newOwnerName);
     }
 
-    public void updateDetails(String nomeTitular,
-                              String provincia,
-                              String distrito,
-                              String bairro,
-                              String quarteirao,
-                              String numeroTerreno,
+    public void updateDetails(String ownerName,
+                              String province,
+                              String district,
+                              String neighborhood,
+                              String block,
+                              String landPlotNumber,
                               BigDecimal area,
-                              String coordenadas) {
-        this.nomeTitular = nomeTitular;
-        this.provincia = provincia;
-        this.distrito = distrito;
-        this.bairro = bairro;
-        this.quarteirao = quarteirao;
-        this.numeroTerreno = numeroTerreno;
+                              String coordinates) {
+        this.ownerName = ownerName;
+        this.province = province;
+        this.district = district;
+        this.neighborhood = neighborhood;
+        this.block = block;
+        this.landPlotNumber = landPlotNumber;
         this.area = area;
-        this.coordenadas = coordenadas;
+        this.coordinates = coordinates;
         this.updatedAt = Instant.now();
     }
 
@@ -177,4 +177,3 @@ public class Duat {
         this.updatedAt = Instant.now();
     }
 }
-

@@ -9,6 +9,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -18,13 +20,11 @@ import java.util.Date;
 import java.util.UUID;
 
 @Service
+@Slf4j
+@RequiredArgsConstructor
 public class JwtTokenService implements TokenService {
 
     private final ApplicationProperties applicationProperties;
-
-    public JwtTokenService(ApplicationProperties applicationProperties) {
-        this.applicationProperties = applicationProperties;
-    }
 
     @Override
     public TokenPayload generateAccessToken(User user) {
@@ -39,6 +39,7 @@ public class JwtTokenService implements TokenService {
                 .expiration(Date.from(expiresAt))
                 .signWith(accessKey())
                 .compact();
+        log.debug("Generated access token for userId={} username={} expiresAt={}", user.getId(), user.getUsername(), expiresAt);
         return new TokenPayload(token, expiresAt);
     }
 
@@ -56,6 +57,7 @@ public class JwtTokenService implements TokenService {
                 .expiration(Date.from(expiresAt))
                 .signWith(refreshKey())
                 .compact();
+        log.debug("Generated refresh token for userId={} tokenId={} expiresAt={}", user.getId(), tokenId, expiresAt);
         return new TokenPayload(token, expiresAt);
     }
 
@@ -66,6 +68,7 @@ public class JwtTokenService implements TokenService {
             validateType(claims, "access");
             return toParsedToken(claims);
         } catch (JwtException | IllegalArgumentException ex) {
+            log.warn("Access token validation failed: {}", ex.getMessage());
             throw new AuthenticationFailedException("Invalid access token");
         }
     }
@@ -77,6 +80,7 @@ public class JwtTokenService implements TokenService {
             validateType(claims, "refresh");
             return toParsedToken(claims);
         } catch (JwtException | IllegalArgumentException ex) {
+            log.warn("Refresh token validation failed: {}", ex.getMessage());
             throw new RefreshTokenException("Invalid refresh token");
         }
     }

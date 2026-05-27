@@ -15,6 +15,7 @@ import com.lowagie.text.Phrase;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
@@ -22,6 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Component
+@Slf4j
 public class PdfReportGenerator implements ReportGeneratorPort {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_INSTANT;
@@ -41,8 +43,10 @@ public class PdfReportGenerator implements ReportGeneratorPort {
             document.add(new Paragraph(" "));
             document.add(buildTable(rows));
             document.close();
+            log.debug("Generated PDF report type={} rows={}", reportType, rows.size());
             return new ReportContent(reportType.name().toLowerCase() + ".pdf", "application/pdf", outputStream.toByteArray());
         } catch (DocumentException | java.io.IOException ex) {
+            log.error("Failed to generate PDF report type={}", reportType, ex);
             throw new IllegalStateException("Failed to generate PDF report", ex);
         }
     }
@@ -54,12 +58,12 @@ public class PdfReportGenerator implements ReportGeneratorPort {
             rows.forEach(row -> {
                 DuatReportRow duat = (DuatReportRow) row;
                 values(table,
-                        String.valueOf(duat.numeroDuat()),
-                        duat.nomeTitular(),
-                        duat.provincia(),
-                        duat.distrito(),
-                        duat.bairro(),
-                        duat.numeroTerreno(),
+                        String.valueOf(duat.duatNumber()),
+                        duat.ownerName(),
+                        duat.province(),
+                        duat.district(),
+                        duat.neighborhood(),
+                        duat.landPlotNumber(),
                         duat.area().toPlainString(),
                         duat.status(),
                         FORMATTER.format(duat.createdAt()),
@@ -73,7 +77,7 @@ public class PdfReportGenerator implements ReportGeneratorPort {
         rows.forEach(row -> {
             ActivityReportRow activity = (ActivityReportRow) row;
             values(table,
-                    String.valueOf(activity.numeroDuat()),
+                    String.valueOf(activity.duatNumber()),
                     activity.action(),
                     activity.previousState(),
                     activity.newState(),
@@ -97,4 +101,3 @@ public class PdfReportGenerator implements ReportGeneratorPort {
         }
     }
 }
-
