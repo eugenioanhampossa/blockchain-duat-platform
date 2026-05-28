@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: blockchain-duat-postgres
+    environment:
+      POSTGRES_DB: blockchain_duat_platform
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d blockchain_duat_platform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blockchain-duat-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DUAT_DB_JDBC_URL: jdbc:postgresql://postgres:5432/blockchain_duat_platform
+      DUAT_DB_USERNAME: postgres
+      DUAT_DB_PASSWORD: postgres
+      JWT_ACCESS_SECRET: change-this-access-secret-change-this-access-secret
+      JWT_REFRESH_SECRET: change-this-refresh-secret-change-this-refresh-secret
+      APP_STORAGE_BASE_PATH: /app/storage
+      APP_BOOTSTRAP_SUPER_ADMIN_USERNAME: superadmin
+      APP_BOOTSTRAP_SUPER_ADMIN_PASSWORD: ChangeMe123!
+      APP_BOOTSTRAP_SUPER_ADMIN_EMAIL: superadmin@gestaoterras.com
+      APP_BOOTSTRAP_SUPER_ADMIN_FULL_NAME: Super Admin
+    ports:
+      - "8095:8095"
+    volumes:
+      - backend_storage:/app/storage
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  backend_storage:
+

@@ -7,6 +7,7 @@ Backend Spring Boot para gestão de processos DUAT com autenticação JWT, audit
 - Java 21
 - Maven 3.9+
 - PostgreSQL 15+
+- Docker 24+ (opcional, recomendado para a equipa de frontend)
 
 ## Configuração rápida
 
@@ -14,7 +15,6 @@ A aplicação usa o perfil `dev` por omissão.
 
 Variáveis principais:
 
-- `DUAT_DB_URL`
 - `DUAT_DB_USERNAME`
 - `DUAT_DB_PASSWORD`
 - `DUAT_DB_JDBC_URL`
@@ -30,6 +30,40 @@ Variáveis principais:
 
 ```bash
 mvn spring-boot:run
+```
+
+## Executar com Docker
+
+Para subir o backend e o PostgreSQL juntos:
+
+```bash
+docker compose up --build
+```
+
+Serviços disponíveis:
+
+- API backend: `http://localhost:8095`
+- Swagger UI: `http://localhost:8095/swagger-ui.html`
+- OpenAPI: `http://localhost:8095/api-docs`
+- PostgreSQL: `localhost:5432`
+
+Credenciais padrão no `docker-compose.yml`:
+
+- Base de dados: `postgres` / `postgres`
+- Base de dados PostgreSQL: `blockchain_duat_platform`
+- Super admin inicial: `superadmin`
+- Password do super admin: `ChangeMe123!`
+
+Para parar os serviços:
+
+```bash
+docker compose down
+```
+
+Para remover também os volumes persistentes:
+
+```bash
+docker compose down -v
 ```
 
 ## Testar
@@ -67,4 +101,10 @@ mvn test
 
 - `GET /api-docs`
 - `GET /swagger-ui.html`
+
+## Ficheiros Docker
+
+- `Dockerfile`: build multi-stage da aplicação Spring Boot
+- `docker-compose.yml`: sobe backend + PostgreSQL com volumes persistentes
+- `.dockerignore`: reduz o contexto de build do Docker
 
