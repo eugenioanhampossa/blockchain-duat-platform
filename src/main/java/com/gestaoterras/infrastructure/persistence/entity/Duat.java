@@ -1,31 +1,13 @@
 package com.gestaoterras.infrastructure.persistence.entity;
 
 import com.gestaoterras.domain.duat.DuatStatus;
-import jakarta.persistence.Access;
-import jakarta.persistence.AccessType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.ForeignKey;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
-import jakarta.persistence.Version;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -42,6 +24,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
+@SuperBuilder(toBuilder = true)
 public class Duat extends AbstractAuditable {
 
     @Id
@@ -56,6 +39,12 @@ public class Duat extends AbstractAuditable {
     @Size(max = 255)
     @Column(name = "nome_titular", nullable = false, length = 255)
     private String ownerName;
+
+    @Column(name = "nuit", nullable = false, length = 9)
+    private String nuit;
+
+    @Column(name = "identity_card", nullable = false, length = 13)
+    private String identityCard;
 
     @NotBlank
     @Size(max = 120)

@@ -6,12 +6,7 @@ import com.gestaoterras.domain.duat.Duat;
 import com.gestaoterras.domain.duat.DuatRepository;
 import com.gestaoterras.domain.duat.DuatStatus;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
-import com.gestaoterras.domain.report.ActivityReportRow;
-import com.gestaoterras.domain.report.DuatReportRow;
-import com.gestaoterras.domain.report.ReportContent;
-import com.gestaoterras.domain.report.ReportFormat;
-import com.gestaoterras.domain.report.ReportGeneratorPort;
-import com.gestaoterras.domain.report.ReportType;
+import com.gestaoterras.domain.report.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,9 +32,11 @@ public class ReportService {
         log.info("Generating report type={} format={} duatId={}", reportType, format, duatId);
 
         return switch (reportType) {
-            case APPROVED -> generator.generate(reportType, mapDuatRows(List.of(DuatStatus.APROVADO, DuatStatus.FINALIZADO)));
+            case APPROVED ->
+                    generator.generate(reportType, mapDuatRows(List.of(DuatStatus.APROVADO, DuatStatus.FINALIZADO)));
             case REJECTED -> generator.generate(reportType, mapDuatRows(List.of(DuatStatus.REJEITADO)));
-            case PENDING -> generator.generate(reportType, mapDuatRows(List.of(DuatStatus.SUBMETIDO, DuatStatus.EM_ANALISE, DuatStatus.PENDENTE_DE_CORRECCAO, DuatStatus.ACTUALIZADO)));
+            case PENDING ->
+                    generator.generate(reportType, mapDuatRows(List.of(DuatStatus.SUBMETIDO, DuatStatus.EM_ANALISE, DuatStatus.PENDENTE_DE_CORRECCAO, DuatStatus.ACTUALIZADO)));
             case ACTIVITY_HISTORY -> generator.generate(reportType, mapActivityRows(duatId));
         };
     }

@@ -2,11 +2,7 @@ package com.gestaoterras.application.user;
 
 import com.gestaoterras.domain.exception.AuthenticationFailedException;
 import com.gestaoterras.domain.exception.RefreshTokenException;
-import com.gestaoterras.domain.user.RefreshToken;
-import com.gestaoterras.domain.user.RefreshTokenRepository;
-import com.gestaoterras.domain.user.Role;
-import com.gestaoterras.domain.user.User;
-import com.gestaoterras.domain.user.UserRepository;
+import com.gestaoterras.domain.user.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;

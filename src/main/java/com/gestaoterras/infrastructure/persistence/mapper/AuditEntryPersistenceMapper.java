@@ -24,18 +24,18 @@ public interface AuditEntryPersistenceMapper {
         if (duatId == null) {
             return null;
         }
-        Duat duat = new Duat();
-        duat.setId(duatId);
-        return duat;
+        return Duat.builder()
+                .id(duatId)
+                .build();
     }
 
     default User mapUser(UUID actorId) {
         if (actorId == null) {
             return null;
         }
-        User user = new User();
-        user.setId(actorId);
-        return user;
+        return User.builder()
+                .id(actorId)
+                .build();
     }
 }
 

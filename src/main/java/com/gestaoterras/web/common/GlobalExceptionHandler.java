@@ -1,14 +1,6 @@
 package com.gestaoterras.web.common;
 
-import com.gestaoterras.domain.exception.AuthenticationFailedException;
-import com.gestaoterras.domain.exception.DocumentNotFoundException;
-import com.gestaoterras.domain.exception.DomainException;
-import com.gestaoterras.domain.exception.DuatNotFoundException;
-import com.gestaoterras.domain.exception.ForbiddenOperationException;
-import com.gestaoterras.domain.exception.InvalidStateTransitionException;
-import com.gestaoterras.domain.exception.RefreshTokenException;
-import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
-import com.gestaoterras.domain.exception.UserAlreadyExistsException;
+import com.gestaoterras.domain.exception.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;

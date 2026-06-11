@@ -1,12 +1,6 @@
 package com.gestaoterras.infrastructure.report;
 
-import com.gestaoterras.domain.report.ActivityReportRow;
-import com.gestaoterras.domain.report.DuatReportRow;
-import com.gestaoterras.domain.report.ReportContent;
-import com.gestaoterras.domain.report.ReportFormat;
-import com.gestaoterras.domain.report.ReportGeneratorPort;
-import com.gestaoterras.domain.report.ReportRow;
-import com.gestaoterras.domain.report.ReportType;
+import com.gestaoterras.domain.report.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;

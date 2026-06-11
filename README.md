@@ -1,6 +1,7 @@
 # Blockchain DUAT Platform
 
-Backend Spring Boot para gestão de processos DUAT com autenticação JWT, auditoria relacional, rastreabilidade em blockchain local, gestão documental, pesquisa avançada e exportação de relatórios.
+Backend Spring Boot para gestão de processos DUAT com autenticação JWT, auditoria relacional, rastreabilidade em
+blockchain local, gestão documental, pesquisa avançada e exportação de relatórios.
 
 ## Requisitos
 

@@ -47,6 +47,8 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
 
         String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
                 "ownerName", "Maria Silva",
+                "nuit", "123456789",
+                "identityCard", "123456789012A",
                 "province", "Maputo",
                 "district", "Boane",
                 "neighborhood", "Matola Rio",
@@ -62,6 +64,8 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                         .content(duatBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.status").value("SUBMETIDO"))
+                .andExpect(jsonPath("$.data.nuit").value("123456789"))
+                .andExpect(jsonPath("$.data.identityCard").value("123456789012A"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -92,5 +96,43 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + supervisorToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(3));
+    }
+
+    @Test
+    void shouldRejectInvalidMozambicanDocumentIdentifiers() throws Exception {
+        String tecnicoBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "username", "tecnico2",
+                "email", "tecnico2@test.com",
+                "fullName", "Tecnico Two",
+                "password", "Password123!"
+        ));
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(tecnicoBody))
+                .andExpect(status().isCreated());
+
+        String tecnicoToken = loginAndGetAccessToken("tecnico2", "Password123!");
+
+        String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "ownerName", "Maria Silva",
+                "nuit", "12345",
+                "identityCard", "1234567890123",
+                "province", "Maputo",
+                "district", "Boane",
+                "neighborhood", "Matola Rio",
+                "block", "Q1",
+                "landPlotNumber", "T-100",
+                "area", 1500.50,
+                "coordinates", "-25.9200,32.5000"
+        ));
+
+        mockMvc.perform(post("/api/duats")
+                        .header("Authorization", "Bearer " + tecnicoToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(duatBody))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.nuit").exists())
+                .andExpect(jsonPath("$.fieldErrors.identityCard").exists());
     }
 }

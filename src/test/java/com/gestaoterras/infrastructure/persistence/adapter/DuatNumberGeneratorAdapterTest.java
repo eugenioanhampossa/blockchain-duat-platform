@@ -26,9 +26,10 @@ class DuatNumberGeneratorAdapterTest {
 
     @Test
     void shouldIncrementSequentialNumber() {
-        DuatSequence entity = new DuatSequence();
-        entity.setName("DEFAULT");
-        entity.setLastValue(99L);
+        DuatSequence entity = DuatSequence.builder()
+                .name("DEFAULT")
+                .lastValue(99L)
+                .build();
 
         when(repository.findByNameForUpdate("DEFAULT")).thenReturn(Optional.of(entity));
         when(repository.save(any(DuatSequence.class))).thenAnswer(invocation -> invocation.getArgument(0));

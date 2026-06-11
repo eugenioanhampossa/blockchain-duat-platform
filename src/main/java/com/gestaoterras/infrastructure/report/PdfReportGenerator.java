@@ -1,17 +1,7 @@
 package com.gestaoterras.infrastructure.report;
 
-import com.gestaoterras.domain.report.ActivityReportRow;
-import com.gestaoterras.domain.report.DuatReportRow;
-import com.gestaoterras.domain.report.ReportContent;
-import com.gestaoterras.domain.report.ReportFormat;
-import com.gestaoterras.domain.report.ReportGeneratorPort;
-import com.gestaoterras.domain.report.ReportRow;
-import com.gestaoterras.domain.report.ReportType;
-import com.lowagie.text.Document;
-import com.lowagie.text.DocumentException;
-import com.lowagie.text.FontFactory;
-import com.lowagie.text.Paragraph;
-import com.lowagie.text.Phrase;
+import com.gestaoterras.domain.report.*;
+import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;

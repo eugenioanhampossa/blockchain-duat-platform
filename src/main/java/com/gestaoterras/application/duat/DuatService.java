@@ -6,13 +6,7 @@ import com.gestaoterras.domain.audit.AuditEntry;
 import com.gestaoterras.domain.audit.AuditEntryRepository;
 import com.gestaoterras.domain.blockchain.BlockchainCommand;
 import com.gestaoterras.domain.blockchain.BlockchainPort;
-import com.gestaoterras.domain.duat.Duat;
-import com.gestaoterras.domain.duat.DuatAction;
-import com.gestaoterras.domain.duat.DuatNumberGenerator;
-import com.gestaoterras.domain.duat.DuatRepository;
-import com.gestaoterras.domain.duat.DuatSearchCriteria;
-import com.gestaoterras.domain.duat.DuatStateMachine;
-import com.gestaoterras.domain.duat.DuatStatus;
+import com.gestaoterras.domain.duat.*;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
 import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
@@ -43,6 +37,8 @@ public class DuatService {
         Duat duat = Duat.submit(
                 duatNumberGenerator.nextNumber(),
                 command.ownerName(),
+                command.nuit(),
+                command.identityCard(),
                 command.province(),
                 command.district(),
                 command.neighborhood(),
@@ -66,6 +62,8 @@ public class DuatService {
         boolean ownerChanged = duat.hasOwnerChanged(command.ownerName());
         duat.updateDetails(
                 command.ownerName(),
+                command.nuit(),
+                command.identityCard(),
                 command.province(),
                 command.district(),
                 command.neighborhood(),
