@@ -87,8 +87,8 @@ public class Duat extends AbstractAuditable {
     private BigDecimal area;
 
     @NotBlank
-    @Size(max = 500)
-    @Column(name = "coordenadas", nullable = false, length = 500)
+    @Size(max = 5000)
+    @Column(name = "coordenadas", nullable = false, length = 5000)
     private String coordinates;
 
     @NotNull

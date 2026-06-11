@@ -47,6 +47,6 @@ public record DuatRequest(
         @JsonAlias("coordenadas")
         @Schema(description = "GPS coordinates in free text or lat,lng format", example = "-25.9200,32.5000")
         @NotBlank
-        @Size(max = 500)
+        @Size(max = 5000)
         String coordinates) {
 }
