@@ -42,5 +42,25 @@ public class DuatRepositoryAdapter implements DuatRepository {
     public List<Duat> findByStatus(DuatStatus status) {
         return repository.findByStatus(status).stream().map(mapper::toDomain).toList();
     }
+
+    @Override
+    public boolean existsByDuatNumber(long duatNumber) {
+        return repository.existsByDuatNumber(duatNumber);
+    }
+
+    @Override
+    public boolean existsByDuatNumberAndIdNot(long duatNumber, UUID excludedId) {
+        return repository.existsByDuatNumberAndIdNot(duatNumber, excludedId);
+    }
+
+    @Override
+    public boolean existsByNuit(String nuit) {
+        return repository.existsByNuit(nuit);
+    }
+
+    @Override
+    public boolean existsByNuitAndIdNot(String nuit, UUID excludedId) {
+        return repository.existsByNuitAndIdNot(nuit, excludedId);
+    }
 }
 

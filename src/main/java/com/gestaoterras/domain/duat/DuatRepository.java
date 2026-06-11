@@ -15,5 +15,13 @@ public interface DuatRepository {
     Page<Duat> search(DuatSearchCriteria criteria);
 
     List<Duat> findByStatus(DuatStatus status);
+
+    boolean existsByDuatNumber(long duatNumber);
+
+    boolean existsByDuatNumberAndIdNot(long duatNumber, UUID excludedId);
+
+    boolean existsByNuit(String nuit);
+
+    boolean existsByNuitAndIdNot(String nuit, UUID excludedId);
 }
 

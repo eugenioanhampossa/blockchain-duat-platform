@@ -4,6 +4,7 @@ import com.gestaoterras.domain.exception.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -41,10 +42,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
-    @ExceptionHandler({InvalidStateTransitionException.class, UserAlreadyExistsException.class})
+    @ExceptionHandler({InvalidStateTransitionException.class})
     public ResponseEntity<ErrorResponse> handleBadRequest(DomainException ex, HttpServletRequest request) {
         log.warn("Bad request on {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler({UserAlreadyExistsException.class, UniqueFieldConflictException.class})
+    public ResponseEntity<ErrorResponse> handleConflict(DomainException ex, HttpServletRequest request) {
+        log.warn("Conflict on {}: {}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Data integrity violation on {}: {}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.CONFLICT, "A record with the same unique value already exists", request);
     }
 
     @ExceptionHandler({ForbiddenOperationException.class, UnauthorizedStateChangeException.class, AccessDeniedException.class})

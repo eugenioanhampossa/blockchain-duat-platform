@@ -9,6 +9,7 @@ import com.gestaoterras.domain.blockchain.BlockchainPort;
 import com.gestaoterras.domain.duat.*;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
+import com.gestaoterras.domain.exception.UniqueFieldConflictException;
 import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,6 +35,7 @@ public class DuatService {
 
     @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
     public Duat submit(SubmitDuatCommand command, Actor actor) {
+        ensureNuitAvailable(command.nuit(), null);
         Duat duat = Duat.submit(
                 duatNumberGenerator.nextNumber(),
                 command.ownerName(),
@@ -58,6 +60,7 @@ public class DuatService {
     public Duat update(UUID duatId, UpdateDuatCommand command, Actor actor) {
         Duat duat = loadDuat(duatId);
         validateUpdatePermission(duat, actor);
+        ensureNuitAvailable(command.nuit(), duatId);
         DuatStatus previousStatus = duat.getStatus();
         boolean ownerChanged = duat.hasOwnerChanged(command.ownerName());
         duat.updateDetails(
@@ -135,6 +138,20 @@ public class DuatService {
         return duatRepository.findByStatus(status);
     }
 
+    @Transactional(readOnly = true)
+    public boolean isDuatNumberAvailable(long duatNumber, UUID excludeId) {
+        return excludeId == null
+                ? !duatRepository.existsByDuatNumber(duatNumber)
+                : !duatRepository.existsByDuatNumberAndIdNot(duatNumber, excludeId);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isNuitAvailable(String nuit, UUID excludeId) {
+        return excludeId == null
+                ? !duatRepository.existsByNuit(nuit)
+                : !duatRepository.existsByNuitAndIdNot(nuit, excludeId);
+    }
+
     private Duat changeState(UUID duatId,
                              Actor actor,
                              DuatAction action,
@@ -163,6 +180,12 @@ public class DuatService {
         }
         if (duat.getStatus() != DuatStatus.SUBMETIDO && duat.getStatus() != DuatStatus.PENDENTE_DE_CORRECCAO) {
             throw new UnauthorizedStateChangeException("DUAT can only be updated while SUBMETIDO or PENDENTE_DE_CORRECCAO");
+        }
+    }
+
+    private void ensureNuitAvailable(String nuit, UUID excludeId) {
+        if (!isNuitAvailable(nuit, excludeId)) {
+            throw new UniqueFieldConflictException("nuit", nuit);
         }
     }
 
