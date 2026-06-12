@@ -1,10 +1,9 @@
 package com.gestaoterras.application.duat;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
-public record UpdateDuatCommand(String ownerName,
-                                String nuit,
-                                String identityCard,
+public record UpdateDuatCommand(UUID citizenId,
                                 String province,
                                 String district,
                                 String neighborhood,

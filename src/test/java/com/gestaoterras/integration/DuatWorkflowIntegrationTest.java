@@ -45,10 +45,25 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
         String tecnicoToken = loginAndGetAccessToken("tecnico1", "Password123!");
         String supervisorToken = loginAndGetAccessToken("supervisor1", "Password123!");
 
-        String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
-                "ownerName", "Maria Silva",
+        String citizenBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "fullName", "Maria Silva",
                 "nuit", "123456789",
-                "identityCard", "123456789012A",
+                "identityCard", "123456789012A"
+        ));
+
+        String citizenResponse = mockMvc.perform(post("/api/citizens")
+                        .header("Authorization", "Bearer " + tecnicoToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(citizenBody))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String citizenId = objectMapper.readTree(citizenResponse).path("data").path("id").asText();
+
+        String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "citizenId", citizenId,
                 "province", "Maputo",
                 "district", "Boane",
                 "neighborhood", "Matola Rio",
@@ -64,8 +79,8 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                         .content(duatBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.status").value("SUBMETIDO"))
-                .andExpect(jsonPath("$.data.nuit").value("123456789"))
-                .andExpect(jsonPath("$.data.identityCard").value("123456789012A"))
+                .andExpect(jsonPath("$.data.citizen.nuit").value("123456789"))
+                .andExpect(jsonPath("$.data.citizen.identityCard").value("123456789012A"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
@@ -114,23 +129,16 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
 
         String tecnicoToken = loginAndGetAccessToken("tecnico2", "Password123!");
 
-        String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
-                "ownerName", "Maria Silva",
+        String citizenBody = objectMapper.writeValueAsString(java.util.Map.of(
+                "fullName", "Maria Silva",
                 "nuit", "12345",
-                "identityCard", "1234567890123",
-                "province", "Maputo",
-                "district", "Boane",
-                "neighborhood", "Matola Rio",
-                "block", "Q1",
-                "landPlotNumber", "T-100",
-                "area", 1500.50,
-                "coordinates", "-25.9200,32.5000"
+                "identityCard", "1234567890123"
         ));
 
-        mockMvc.perform(post("/api/duats")
+        mockMvc.perform(post("/api/citizens")
                         .header("Authorization", "Bearer " + tecnicoToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(duatBody))
+                        .content(citizenBody))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.nuit").exists())
                 .andExpect(jsonPath("$.fieldErrors.identityCard").exists());

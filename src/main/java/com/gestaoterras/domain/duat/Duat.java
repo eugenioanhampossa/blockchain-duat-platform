@@ -1,5 +1,6 @@
 package com.gestaoterras.domain.duat;
 
+import com.gestaoterras.domain.citizen.Citizen;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -14,9 +15,7 @@ public class Duat {
 
     private UUID id;
     private long duatNumber;
-    private String ownerName;
-    private String nuit;
-    private String identityCard;
+    private Citizen citizen;
     private String province;
     private String district;
     private String neighborhood;
@@ -31,9 +30,7 @@ public class Duat {
     private long version;
 
     public static Duat submit(long duatNumber,
-                              String ownerName,
-                              String nuit,
-                              String identityCard,
+                              Citizen citizen,
                               String province,
                               String district,
                               String neighborhood,
@@ -46,9 +43,7 @@ public class Duat {
         return Duat.builder()
                 .id(UUID.randomUUID())
                 .duatNumber(duatNumber)
-                .ownerName(ownerName)
-                .nuit(nuit)
-                .identityCard(identityCard)
+                .citizen(citizen)
                 .province(province)
                 .district(district)
                 .neighborhood(neighborhood)
@@ -68,13 +63,11 @@ public class Duat {
         return Objects.equals(submittedBy, actorId);
     }
 
-    public boolean hasOwnerChanged(String newOwnerName) {
-        return !Objects.equals(ownerName, newOwnerName);
+    public boolean hasCitizenChanged(UUID citizenId) {
+        return citizen == null || !Objects.equals(citizen.getId(), citizenId);
     }
 
-    public void updateDetails(String ownerName,
-                              String nuit,
-                              String identityCard,
+    public void updateDetails(Citizen citizen,
                               String province,
                               String district,
                               String neighborhood,
@@ -82,9 +75,7 @@ public class Duat {
                               String landPlotNumber,
                               BigDecimal area,
                               String coordinates) {
-        this.ownerName = ownerName;
-        this.nuit = nuit;
-        this.identityCard = identityCard;
+        this.citizen = citizen;
         this.province = province;
         this.district = district;
         this.neighborhood = neighborhood;

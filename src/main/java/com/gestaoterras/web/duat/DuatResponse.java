@@ -1,6 +1,7 @@
 package com.gestaoterras.web.duat;
 
 import com.gestaoterras.domain.duat.DuatStatus;
+import com.gestaoterras.web.citizen.CitizenSummaryResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -16,14 +17,8 @@ public record DuatResponse(
         @Schema(description = "Sequential DUAT number", example = "1001")
         long duatNumber,
 
-        @Schema(description = "Full name of the DUAT holder", example = "Maria Silva")
-        String ownerName,
-
-        @Schema(description = "Mozambican NUIT with exactly 9 digits", example = "123456789")
-        String nuit,
-
-        @Schema(description = "Mozambican identity card with 12 digits followed by 1 letter", example = "123456789012A")
-        String identityCard,
+        @Schema(description = "Citizen linked to this DUAT")
+        CitizenSummaryResponse citizen,
 
         @Schema(description = "Province where the land parcel is located", example = "Maputo")
         String province,

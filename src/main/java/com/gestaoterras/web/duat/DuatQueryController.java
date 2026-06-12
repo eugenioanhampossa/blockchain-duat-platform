@@ -116,26 +116,6 @@ public class DuatQueryController {
         ));
     }
 
-    @Operation(summary = "Check NUIT availability", description = "Checks whether a NUIT is already in use and supports excluding the current DUAT during update forms.")
-    @SecurityRequirement(name = "bearerAuth")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Availability check completed successfully"),
-            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content(schema = @Schema(implementation = com.gestaoterras.web.common.ErrorResponse.class)))
-    })
-    @GetMapping("/api/duats/checkups/nuit")
-    public ApiEnvelope<DuatAvailabilityResponse> checkNuitAvailability(
-            @Parameter(description = "NUIT to verify", example = "123456789") @RequestParam String nuit,
-            @Parameter(description = "Optional DUAT identifier to exclude from the uniqueness check", example = "7db486aa-1b4f-49b6-a009-cbe2c0e8f834") @RequestParam(required = false) UUID excludeId) {
-        log.debug("Checking NUIT availability nuit={} excludeId={}", nuit, excludeId);
-        boolean available = duatService.isNuitAvailable(nuit, excludeId);
-        return new ApiEnvelope<>(new DuatAvailabilityResponse(
-                "nuit",
-                nuit,
-                available,
-                available ? "NUIT is available" : "NUIT is already taken"
-        ));
-    }
-
     @Operation(summary = "Get DUAT audit history", description = "Returns the full relational audit trail for a DUAT process.")
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({

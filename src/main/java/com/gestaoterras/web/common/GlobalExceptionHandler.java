@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
-    @ExceptionHandler({DuatNotFoundException.class, DocumentNotFoundException.class})
+    @ExceptionHandler({CitizenNotFoundException.class, DuatNotFoundException.class, DocumentNotFoundException.class})
     public ResponseEntity<ErrorResponse> handleNotFound(DomainException ex, HttpServletRequest request) {
         log.warn("Resource not found on {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);

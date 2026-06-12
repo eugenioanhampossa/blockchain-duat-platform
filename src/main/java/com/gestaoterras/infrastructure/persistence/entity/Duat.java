@@ -35,16 +35,11 @@ public class Duat extends AbstractAuditable {
     @Column(name = "numero_duat", nullable = false, unique = true, updatable = false)
     private long duatNumber;
 
-    @NotBlank
-    @Size(max = 255)
-    @Column(name = "nome_titular", nullable = false, length = 255)
-    private String ownerName;
-
-    @Column(name = "nuit", nullable = false, length = 9)
-    private String nuit;
-
-    @Column(name = "identity_card", nullable = false, length = 13)
-    private String identityCard;
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "citizen_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_duat_citizen"))
+    private Citizen citizen;
 
     @NotBlank
     @Size(max = 120)

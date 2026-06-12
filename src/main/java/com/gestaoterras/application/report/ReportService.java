@@ -76,7 +76,7 @@ public class ReportService {
     private DuatReportRow toDuatReportRow(Duat duat) {
         return new DuatReportRow(
                 duat.getDuatNumber(),
-                duat.getOwnerName(),
+                duat.getCitizen().getFullName(),
                 duat.getProvince(),
                 duat.getDistrict(),
                 duat.getNeighborhood(),

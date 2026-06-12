@@ -52,15 +52,5 @@ public class DuatRepositoryAdapter implements DuatRepository {
     public boolean existsByDuatNumberAndIdNot(long duatNumber, UUID excludedId) {
         return repository.existsByDuatNumberAndIdNot(duatNumber, excludedId);
     }
-
-    @Override
-    public boolean existsByNuit(String nuit) {
-        return repository.existsByNuit(nuit);
-    }
-
-    @Override
-    public boolean existsByNuitAndIdNot(String nuit, UUID excludedId) {
-        return repository.existsByNuitAndIdNot(nuit, excludedId);
-    }
 }
 

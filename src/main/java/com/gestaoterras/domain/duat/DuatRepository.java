@@ -19,9 +19,5 @@ public interface DuatRepository {
     boolean existsByDuatNumber(long duatNumber);
 
     boolean existsByDuatNumberAndIdNot(long duatNumber, UUID excludedId);
-
-    boolean existsByNuit(String nuit);
-
-    boolean existsByNuitAndIdNot(String nuit, UUID excludedId);
 }
 

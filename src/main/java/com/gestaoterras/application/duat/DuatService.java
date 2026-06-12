@@ -6,10 +6,12 @@ import com.gestaoterras.domain.audit.AuditEntry;
 import com.gestaoterras.domain.audit.AuditEntryRepository;
 import com.gestaoterras.domain.blockchain.BlockchainCommand;
 import com.gestaoterras.domain.blockchain.BlockchainPort;
+import com.gestaoterras.domain.citizen.Citizen;
+import com.gestaoterras.domain.citizen.CitizenRepository;
 import com.gestaoterras.domain.duat.*;
+import com.gestaoterras.domain.exception.CitizenNotFoundException;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
-import com.gestaoterras.domain.exception.UniqueFieldConflictException;
 import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +30,7 @@ import java.util.UUID;
 public class DuatService {
 
     private final DuatRepository duatRepository;
+    private final CitizenRepository citizenRepository;
     private final DuatNumberGenerator duatNumberGenerator;
     private final AuditEntryRepository auditEntryRepository;
     private final BlockchainPort blockchainPort;
@@ -35,12 +38,10 @@ public class DuatService {
 
     @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
     public Duat submit(SubmitDuatCommand command, Actor actor) {
-        ensureNuitAvailable(command.nuit(), null);
+        Citizen citizen = loadCitizen(command.citizenId());
         Duat duat = Duat.submit(
                 duatNumberGenerator.nextNumber(),
-                command.ownerName(),
-                command.nuit(),
-                command.identityCard(),
+                citizen,
                 command.province(),
                 command.district(),
                 command.neighborhood(),
@@ -59,14 +60,12 @@ public class DuatService {
     @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
     public Duat update(UUID duatId, UpdateDuatCommand command, Actor actor) {
         Duat duat = loadDuat(duatId);
+        Citizen citizen = loadCitizen(command.citizenId());
         validateUpdatePermission(duat, actor);
-        ensureNuitAvailable(command.nuit(), duatId);
         DuatStatus previousStatus = duat.getStatus();
-        boolean ownerChanged = duat.hasOwnerChanged(command.ownerName());
+        boolean ownerChanged = duat.hasCitizenChanged(command.citizenId());
         duat.updateDetails(
-                command.ownerName(),
-                command.nuit(),
-                command.identityCard(),
+                citizen,
                 command.province(),
                 command.district(),
                 command.neighborhood(),
@@ -145,13 +144,6 @@ public class DuatService {
                 : !duatRepository.existsByDuatNumberAndIdNot(duatNumber, excludeId);
     }
 
-    @Transactional(readOnly = true)
-    public boolean isNuitAvailable(String nuit, UUID excludeId) {
-        return excludeId == null
-                ? !duatRepository.existsByNuit(nuit)
-                : !duatRepository.existsByNuitAndIdNot(nuit, excludeId);
-    }
-
     private Duat changeState(UUID duatId,
                              Actor actor,
                              DuatAction action,
@@ -183,12 +175,6 @@ public class DuatService {
         }
     }
 
-    private void ensureNuitAvailable(String nuit, UUID excludeId) {
-        if (!isNuitAvailable(nuit, excludeId)) {
-            throw new UniqueFieldConflictException("nuit", nuit);
-        }
-    }
-
     private void record(Duat duat,
                         Actor actor,
                         AuditAction action,
@@ -204,5 +190,9 @@ public class DuatService {
 
     private Duat loadDuat(UUID duatId) {
         return duatRepository.findById(duatId).orElseThrow(() -> new DuatNotFoundException(duatId));
+    }
+
+    private Citizen loadCitizen(UUID citizenId) {
+        return citizenRepository.findById(citizenId).orElseThrow(() -> new CitizenNotFoundException(citizenId));
     }
 }
