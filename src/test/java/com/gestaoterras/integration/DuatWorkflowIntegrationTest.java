@@ -107,6 +107,14 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content[0].status").value("APROVADO"));
 
+        mockMvc.perform(get("/api/duats")
+                        .header("Authorization", "Bearer " + supervisorToken)
+                        .param("citizenId", citizenId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content.length()").value(1))
+                .andExpect(jsonPath("$.data.content[0].id").value(duatId))
+                .andExpect(jsonPath("$.data.content[0].citizen.id").value(citizenId));
+
         mockMvc.perform(get("/api/duats/" + duatId + "/audit")
                         .header("Authorization", "Bearer " + supervisorToken))
                 .andExpect(status().isOk())

@@ -122,7 +122,7 @@ public class DuatService {
 
     @Transactional(readOnly = true)
     public Page<Duat> search(DuatSearchCriteria criteria) {
-        log.debug("Searching DUAT records with filters ownerName={}, duatNumber={}, status={}, publicOnly={}", criteria.ownerName(), criteria.duatNumber(), criteria.status(), criteria.publicOnly());
+        log.debug("Searching DUAT records with filters ownerName={}, duatNumber={}, citizenId={}, status={}, publicOnly={}", criteria.ownerName(), criteria.duatNumber(), criteria.citizenId(), criteria.status(), criteria.publicOnly());
         return duatRepository.search(criteria);
     }
 

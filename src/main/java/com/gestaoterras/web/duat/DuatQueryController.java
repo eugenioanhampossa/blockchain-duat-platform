@@ -66,11 +66,12 @@ public class DuatQueryController {
             @Parameter(description = "Filter by neighborhood", example = "Matola Rio") @RequestParam(required = false) String neighborhood,
             @Parameter(description = "Filter by land plot number", example = "T-100") @RequestParam(required = false) String landPlotNumber,
             @Parameter(description = "Filter by DUAT status", example = "APROVADO") @RequestParam(required = false) DuatStatus status,
+            @Parameter(description = "Filter by citizen identifier", example = "7db486aa-1b4f-49b6-a009-cbe2c0e8f834") @RequestParam(required = false) UUID citizenId,
             @Parameter(description = "Filter results created after this UTC instant", example = "2026-05-01T00:00:00Z") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdFrom,
             @Parameter(description = "Filter results created before this UTC instant", example = "2026-05-31T23:59:59Z") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdTo,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        log.debug("Handling DUAT search request ownerName={} duatNumber={} status={} page={} size={}", ownerName, duatNumber, status, pageable.getPageNumber(), pageable.getPageSize());
-        Page<DuatResponse> page = duatService.search(requestFactory.toSearchCriteria(ownerName, duatNumber, province, district, neighborhood, landPlotNumber, status, createdFrom, createdTo, pageable, false))
+        log.debug("Handling DUAT search request ownerName={} duatNumber={} citizenId={} status={} page={} size={}", ownerName, duatNumber, citizenId, status, pageable.getPageNumber(), pageable.getPageSize());
+        Page<DuatResponse> page = duatService.search(requestFactory.toSearchCriteria(ownerName, duatNumber, province, district, neighborhood, landPlotNumber, status, citizenId, createdFrom, createdTo, pageable, false))
                 .map(mapper::toResponse);
         return new ApiEnvelope<>(page);
     }
@@ -87,11 +88,12 @@ public class DuatQueryController {
             @Parameter(description = "Filter by district", example = "Boane") @RequestParam(required = false) String district,
             @Parameter(description = "Filter by neighborhood", example = "Matola Rio") @RequestParam(required = false) String neighborhood,
             @Parameter(description = "Filter by land plot number", example = "T-100") @RequestParam(required = false) String landPlotNumber,
+            @Parameter(description = "Filter by citizen identifier", example = "7db486aa-1b4f-49b6-a009-cbe2c0e8f834") @RequestParam(required = false) UUID citizenId,
             @Parameter(description = "Filter results created after this UTC instant", example = "2026-05-01T00:00:00Z") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdFrom,
             @Parameter(description = "Filter results created before this UTC instant", example = "2026-05-31T23:59:59Z") @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdTo,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        log.debug("Handling public DUAT search request ownerName={} duatNumber={} page={} size={}", ownerName, duatNumber, pageable.getPageNumber(), pageable.getPageSize());
-        Page<DuatResponse> page = duatService.search(requestFactory.toSearchCriteria(ownerName, duatNumber, province, district, neighborhood, landPlotNumber, null, createdFrom, createdTo, pageable, true))
+        log.debug("Handling public DUAT search request ownerName={} duatNumber={} citizenId={} page={} size={}", ownerName, duatNumber, citizenId, pageable.getPageNumber(), pageable.getPageSize());
+        Page<DuatResponse> page = duatService.search(requestFactory.toSearchCriteria(ownerName, duatNumber, province, district, neighborhood, landPlotNumber, null, citizenId, createdFrom, createdTo, pageable, true))
                 .map(mapper::toResponse);
         return new ApiEnvelope<>(page);
     }

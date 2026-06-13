@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Component
 public class DuatRequestFactory {
@@ -22,11 +23,12 @@ public class DuatRequestFactory {
                                                String neighborhood,
                                                String landPlotNumber,
                                                DuatStatus status,
+                                               UUID citizenId,
                                                Instant createdFrom,
                                                Instant createdTo,
                                                Pageable pageable,
                                                boolean publicOnly) {
-        return new DuatSearchCriteria(ownerName, duatNumber, province, district, neighborhood, landPlotNumber, status, createdFrom, createdTo, pageable, publicOnly);
+        return new DuatSearchCriteria(ownerName, duatNumber, province, district, neighborhood, landPlotNumber, status, citizenId, createdFrom, createdTo, pageable, publicOnly);
     }
 }
 

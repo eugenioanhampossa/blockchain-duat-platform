@@ -6,6 +6,7 @@ import com.gestaoterras.infrastructure.persistence.entity.Duat;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
+import java.util.UUID;
 
 public final class DuatSpecifications {
 
@@ -21,6 +22,7 @@ public final class DuatSpecifications {
                 likeIfPresent("neighborhood", criteria.neighborhood()),
                 likeIfPresent("landPlotNumber", criteria.landPlotNumber()),
                 equalsIfPresent("status", criteria.status()),
+                equalsCitizenIdIfPresent(criteria.citizenId()),
                 greaterThanOrEqualIfPresent(criteria.createdFrom()),
                 lessThanOrEqualIfPresent(criteria.createdTo()),
                 publicVisibility(criteria.publicOnly())
@@ -41,6 +43,12 @@ public final class DuatSpecifications {
 
     private static Specification<Duat> equalsIfPresent(String field, Object value) {
         return (root, query, builder) -> value == null ? null : builder.equal(root.get(field), value);
+    }
+
+    private static Specification<Duat> equalsCitizenIdIfPresent(UUID citizenId) {
+        return (root, query, builder) -> citizenId == null
+                ? null
+                : builder.equal(root.get("citizen").get("id"), citizenId);
     }
 
     private static Specification<Duat> greaterThanOrEqualIfPresent(java.time.Instant value) {
