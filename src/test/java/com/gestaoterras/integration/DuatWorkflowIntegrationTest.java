@@ -64,6 +64,7 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
 
         String duatBody = objectMapper.writeValueAsString(java.util.Map.of(
                 "citizenId", citizenId,
+                "duatNumber", "DUAT-2026-001",
                 "province", "Maputo",
                 "district", "Boane",
                 "neighborhood", "Matola Rio",
@@ -79,6 +80,7 @@ class DuatWorkflowIntegrationTest extends AbstractIntegrationTest {
                         .content(duatBody))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.status").value("SUBMETIDO"))
+                .andExpect(jsonPath("$.data.duatNumber").value("DUAT-2026-001"))
                 .andExpect(jsonPath("$.data.citizen.nuit").value("123456789"))
                 .andExpect(jsonPath("$.data.citizen.identityCard").value("123456789012A"))
                 .andReturn()

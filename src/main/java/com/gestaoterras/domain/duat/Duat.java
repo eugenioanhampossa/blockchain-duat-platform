@@ -14,7 +14,7 @@ import java.util.UUID;
 public class Duat {
 
     private UUID id;
-    private long duatNumber;
+    private String duatNumber;
     private Citizen citizen;
     private String province;
     private String district;
@@ -29,7 +29,7 @@ public class Duat {
     private Instant updatedAt;
     private long version;
 
-    public static Duat submit(long duatNumber,
+    public static Duat submit(String duatNumber,
                               Citizen citizen,
                               String province,
                               String district,

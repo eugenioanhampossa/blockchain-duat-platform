@@ -22,7 +22,8 @@ class MigrationIntegrityTest {
             "V2__increase_duat_coordenadas_length.sql", -284112517,
             "V3__add_duat_identity_fields.sql", 593638735,
             "V4__add_duat_nuit_uniqueness.sql", 874993667,
-            "V5__normalize_duat_citizen.sql", 1962299394
+            "V5__normalize_duat_citizen.sql", 1962299394,
+            "V6__duat_number_as_string.sql", -1653430504
     );
 
     @Test

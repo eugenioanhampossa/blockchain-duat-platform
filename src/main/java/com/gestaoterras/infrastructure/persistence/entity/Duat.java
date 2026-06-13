@@ -31,9 +31,10 @@ public class Duat extends AbstractAuditable {
     @Column(nullable = false, updatable = false)
     private UUID id;
 
-    @Positive
-    @Column(name = "numero_duat", nullable = false, unique = true, updatable = false)
-    private long duatNumber;
+    @NotBlank
+    @Size(max = 120)
+    @Column(name = "numero_duat", nullable = false, unique = true, updatable = false, length = 120)
+    private String duatNumber;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

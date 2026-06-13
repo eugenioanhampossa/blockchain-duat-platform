@@ -17,7 +17,7 @@ public class DuatRequestFactory {
     }
 
     public DuatSearchCriteria toSearchCriteria(String ownerName,
-                                               Long duatNumber,
+                                               String duatNumber,
                                                String province,
                                                String district,
                                                String neighborhood,

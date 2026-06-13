@@ -12,8 +12,8 @@ public interface SpringDataDuatRepository extends JpaRepository<Duat, UUID>, Jpa
 
     List<Duat> findByStatus(DuatStatus status);
 
-    boolean existsByDuatNumber(long duatNumber);
+    boolean existsByDuatNumber(String duatNumber);
 
-    boolean existsByDuatNumberAndIdNot(long duatNumber, UUID id);
+    boolean existsByDuatNumberAndIdNot(String duatNumber, UUID id);
 }
 

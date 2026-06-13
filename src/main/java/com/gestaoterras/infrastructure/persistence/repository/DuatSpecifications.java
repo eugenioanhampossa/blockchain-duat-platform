@@ -16,7 +16,7 @@ public final class DuatSpecifications {
     public static Specification<Duat> from(DuatSearchCriteria criteria) {
         return Specification.allOf(List.of(
                 likeCitizenNameIfPresent(criteria.ownerName()),
-                equalsIfPresent("duatNumber", criteria.duatNumber()),
+                equalsDuatNumberIfPresent(criteria.duatNumber()),
                 likeIfPresent("province", criteria.province()),
                 likeIfPresent("district", criteria.district()),
                 likeIfPresent("neighborhood", criteria.neighborhood()),
@@ -39,6 +39,12 @@ public final class DuatSpecifications {
         return (root, query, builder) -> value == null || value.isBlank()
                 ? null
                 : builder.like(builder.lower(root.get("citizen").get("fullName")), '%' + value.toLowerCase() + '%');
+    }
+
+    private static Specification<Duat> equalsDuatNumberIfPresent(String duatNumber) {
+        return (root, query, builder) -> duatNumber == null || duatNumber.isBlank()
+                ? null
+                : builder.equal(root.get("duatNumber"), duatNumber);
     }
 
     private static Specification<Duat> equalsIfPresent(String field, Object value) {

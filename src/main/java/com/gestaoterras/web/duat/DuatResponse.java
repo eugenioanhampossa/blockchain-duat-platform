@@ -15,7 +15,7 @@ public record DuatResponse(
         UUID id,
 
         @Schema(description = "Sequential DUAT number", example = "1001")
-        long duatNumber,
+        String duatNumber,
 
         @Schema(description = "Citizen linked to this DUAT")
         CitizenSummaryResponse citizen,

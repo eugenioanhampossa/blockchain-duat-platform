@@ -60,7 +60,7 @@ public class DuatQueryController {
     @GetMapping("/api/duats")
     public ApiEnvelope<Page<DuatResponse>> search(
             @Parameter(description = "Filter by owner name", example = "Maria Silva") @RequestParam(required = false) String ownerName,
-            @Parameter(description = "Filter by DUAT number", example = "1001") @RequestParam(required = false) Long duatNumber,
+            @Parameter(description = "Filter by DUAT number", example = "DUAT-2026-001") @RequestParam(required = false) String duatNumber,
             @Parameter(description = "Filter by province", example = "Maputo") @RequestParam(required = false) String province,
             @Parameter(description = "Filter by district", example = "Boane") @RequestParam(required = false) String district,
             @Parameter(description = "Filter by neighborhood", example = "Matola Rio") @RequestParam(required = false) String neighborhood,
@@ -83,7 +83,7 @@ public class DuatQueryController {
     @GetMapping("/api/public/duats")
     public ApiEnvelope<Page<DuatResponse>> publicSearch(
             @Parameter(description = "Filter by owner name", example = "Maria Silva") @RequestParam(required = false) String ownerName,
-            @Parameter(description = "Filter by DUAT number", example = "1001") @RequestParam(required = false) Long duatNumber,
+            @Parameter(description = "Filter by DUAT number", example = "DUAT-2026-001") @RequestParam(required = false) String duatNumber,
             @Parameter(description = "Filter by province", example = "Maputo") @RequestParam(required = false) String province,
             @Parameter(description = "Filter by district", example = "Boane") @RequestParam(required = false) String district,
             @Parameter(description = "Filter by neighborhood", example = "Matola Rio") @RequestParam(required = false) String neighborhood,
@@ -106,13 +106,13 @@ public class DuatQueryController {
     })
     @GetMapping("/api/duats/checkups/duat-number")
     public ApiEnvelope<DuatAvailabilityResponse> checkDuatNumberAvailability(
-            @Parameter(description = "DUAT number to verify", example = "1001") @RequestParam long duatNumber,
+            @Parameter(description = "DUAT number to verify", example = "DUAT-2026-001") @RequestParam String duatNumber,
             @Parameter(description = "Optional DUAT identifier to exclude from the uniqueness check", example = "7db486aa-1b4f-49b6-a009-cbe2c0e8f834") @RequestParam(required = false) UUID excludeId) {
         log.debug("Checking DUAT number availability duatNumber={} excludeId={}", duatNumber, excludeId);
         boolean available = duatService.isDuatNumberAvailable(duatNumber, excludeId);
         return new ApiEnvelope<>(new DuatAvailabilityResponse(
                 "duatNumber",
-                String.valueOf(duatNumber),
+                duatNumber,
                 available,
                 available ? "DUAT number is available" : "DUAT number is already taken"
         ));

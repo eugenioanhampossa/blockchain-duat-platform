@@ -32,7 +32,7 @@ public class ExcelReportGenerator implements ReportGeneratorPort {
                 for (int index = 0; index < rows.size(); index++) {
                     DuatReportRow duat = (DuatReportRow) rows.get(index);
                     createRow(sheet, index + 1,
-                            String.valueOf(duat.duatNumber()),
+                            duat.duatNumber(),
                             duat.ownerName(),
                             duat.province(),
                             duat.district(),
@@ -48,7 +48,7 @@ public class ExcelReportGenerator implements ReportGeneratorPort {
                 for (int index = 0; index < rows.size(); index++) {
                     ActivityReportRow activity = (ActivityReportRow) rows.get(index);
                     createRow(sheet, index + 1,
-                            String.valueOf(activity.duatNumber()),
+                            activity.duatNumber(),
                             activity.action(),
                             activity.previousState(),
                             activity.newState(),

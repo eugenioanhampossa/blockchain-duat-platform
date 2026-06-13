@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record DuatSearchCriteria(String ownerName,
-                                 Long duatNumber,
+                                 String duatNumber,
                                  String province,
                                  String district,
                                  String neighborhood,

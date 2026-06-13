@@ -13,6 +13,7 @@ import com.gestaoterras.domain.exception.CitizenNotFoundException;
 import com.gestaoterras.domain.exception.DuatNotFoundException;
 import com.gestaoterras.domain.exception.ForbiddenOperationException;
 import com.gestaoterras.domain.exception.UnauthorizedStateChangeException;
+import com.gestaoterras.domain.exception.UniqueFieldConflictException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -31,7 +32,6 @@ public class DuatService {
 
     private final DuatRepository duatRepository;
     private final CitizenRepository citizenRepository;
-    private final DuatNumberGenerator duatNumberGenerator;
     private final AuditEntryRepository auditEntryRepository;
     private final BlockchainPort blockchainPort;
     private final DuatStateMachine duatStateMachine;
@@ -39,8 +39,9 @@ public class DuatService {
     @PreAuthorize("hasAnyRole('TECNICO','SUPER_ADMIN')")
     public Duat submit(SubmitDuatCommand command, Actor actor) {
         Citizen citizen = loadCitizen(command.citizenId());
+        ensureDuatNumberAvailable(command.duatNumber(), null);
         Duat duat = Duat.submit(
-                duatNumberGenerator.nextNumber(),
+                command.duatNumber(),
                 citizen,
                 command.province(),
                 command.district(),
@@ -138,10 +139,16 @@ public class DuatService {
     }
 
     @Transactional(readOnly = true)
-    public boolean isDuatNumberAvailable(long duatNumber, UUID excludeId) {
+    public boolean isDuatNumberAvailable(String duatNumber, UUID excludeId) {
         return excludeId == null
                 ? !duatRepository.existsByDuatNumber(duatNumber)
                 : !duatRepository.existsByDuatNumberAndIdNot(duatNumber, excludeId);
+    }
+
+    private void ensureDuatNumberAvailable(String duatNumber, UUID excludeId) {
+        if (!isDuatNumberAvailable(duatNumber, excludeId)) {
+            throw new UniqueFieldConflictException("duatNumber", duatNumber);
+        }
     }
 
     private Duat changeState(UUID duatId,
