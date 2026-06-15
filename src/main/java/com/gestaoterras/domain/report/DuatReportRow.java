@@ -3,7 +3,7 @@ package com.gestaoterras.domain.report;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-public record DuatReportRow(long duatNumber,
+public record DuatReportRow(String duatNumber,
                             String ownerName,
                             String province,
                             String district,

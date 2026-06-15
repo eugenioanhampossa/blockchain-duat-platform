@@ -28,6 +28,11 @@ from duat d
 on conflict do nothing;
 
 alter table duat
+    drop constraint if exists uk_duat_nuit,
+    drop constraint if exists ck_duat_nuit_format,
+    drop constraint if exists ck_duat_identity_card_format;
+
+alter table duat
     add column citizen_id uuid;
 
 update duat d
@@ -53,11 +58,6 @@ alter table duat
 
 create index idx_duat_citizen on duat(citizen_id);
 create index idx_citizen_full_name on citizen(full_name);
-
-alter table duat
-    drop constraint if exists uk_duat_nuit,
-    drop constraint if exists ck_duat_nuit_format,
-    drop constraint if exists ck_duat_identity_card_format;
 
 alter table duat
     drop column nome_titular,

@@ -14,6 +14,10 @@ public record DuatRequest(
         @Schema(description = "Citizen identifier linked to this DUAT", example = "7db486aa-1b4f-49b6-a009-cbe2c0e8f834", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull(message = "Citizen id is required")
         UUID citizenId,
+        @Schema(description = "Official DUAT number assigned to the process", example = "DUAT-2026-001", requiredMode = Schema.RequiredMode.REQUIRED)
+        @NotBlank(message = "DUAT number is required")
+        @Size(max = 120, message = "DUAT number cannot exceed 120 characters")
+        String duatNumber,
         @Schema(description = "Province where the land parcel is located", example = "Maputo", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank(message = "Province is required")
         @Size(max = 120, message = "Province cannot exceed 120 characters")

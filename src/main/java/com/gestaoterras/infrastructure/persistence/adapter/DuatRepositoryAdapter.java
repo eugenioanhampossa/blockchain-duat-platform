@@ -44,12 +44,12 @@ public class DuatRepositoryAdapter implements DuatRepository {
     }
 
     @Override
-    public boolean existsByDuatNumber(long duatNumber) {
+    public boolean existsByDuatNumber(String duatNumber) {
         return repository.existsByDuatNumber(duatNumber);
     }
 
     @Override
-    public boolean existsByDuatNumberAndIdNot(long duatNumber, UUID excludedId) {
+    public boolean existsByDuatNumberAndIdNot(String duatNumber, UUID excludedId) {
         return repository.existsByDuatNumberAndIdNot(duatNumber, excludedId);
     }
 }

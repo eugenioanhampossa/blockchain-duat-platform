@@ -48,7 +48,7 @@ public class PdfReportGenerator implements ReportGeneratorPort {
             rows.forEach(row -> {
                 DuatReportRow duat = (DuatReportRow) row;
                 values(table,
-                        String.valueOf(duat.duatNumber()),
+                        duat.duatNumber(),
                         duat.ownerName(),
                         duat.province(),
                         duat.district(),
@@ -67,7 +67,7 @@ public class PdfReportGenerator implements ReportGeneratorPort {
         rows.forEach(row -> {
             ActivityReportRow activity = (ActivityReportRow) row;
             values(table,
-                    String.valueOf(activity.duatNumber()),
+                    activity.duatNumber(),
                     activity.action(),
                     activity.previousState(),
                     activity.newState(),

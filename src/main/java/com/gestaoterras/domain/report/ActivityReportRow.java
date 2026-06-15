@@ -2,7 +2,7 @@ package com.gestaoterras.domain.report;
 
 import java.time.Instant;
 
-public record ActivityReportRow(long duatNumber,
+public record ActivityReportRow(String duatNumber,
                                 String action,
                                 String previousState,
                                 String newState,

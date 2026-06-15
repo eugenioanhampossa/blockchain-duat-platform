@@ -16,8 +16,8 @@ public interface DuatRepository {
 
     List<Duat> findByStatus(DuatStatus status);
 
-    boolean existsByDuatNumber(long duatNumber);
+    boolean existsByDuatNumber(String duatNumber);
 
-    boolean existsByDuatNumberAndIdNot(long duatNumber, UUID excludedId);
+    boolean existsByDuatNumberAndIdNot(String duatNumber, UUID excludedId);
 }
 

@@ -6,6 +6,7 @@ import com.gestaoterras.infrastructure.persistence.entity.Duat;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
+import java.util.UUID;
 
 public final class DuatSpecifications {
 
@@ -15,12 +16,13 @@ public final class DuatSpecifications {
     public static Specification<Duat> from(DuatSearchCriteria criteria) {
         return Specification.allOf(List.of(
                 likeCitizenNameIfPresent(criteria.ownerName()),
-                equalsIfPresent("duatNumber", criteria.duatNumber()),
+                equalsDuatNumberIfPresent(criteria.duatNumber()),
                 likeIfPresent("province", criteria.province()),
                 likeIfPresent("district", criteria.district()),
                 likeIfPresent("neighborhood", criteria.neighborhood()),
                 likeIfPresent("landPlotNumber", criteria.landPlotNumber()),
                 equalsIfPresent("status", criteria.status()),
+                equalsCitizenIdIfPresent(criteria.citizenId()),
                 greaterThanOrEqualIfPresent(criteria.createdFrom()),
                 lessThanOrEqualIfPresent(criteria.createdTo()),
                 publicVisibility(criteria.publicOnly())
@@ -39,8 +41,20 @@ public final class DuatSpecifications {
                 : builder.like(builder.lower(root.get("citizen").get("fullName")), '%' + value.toLowerCase() + '%');
     }
 
+    private static Specification<Duat> equalsDuatNumberIfPresent(String duatNumber) {
+        return (root, query, builder) -> duatNumber == null || duatNumber.isBlank()
+                ? null
+                : builder.equal(root.get("duatNumber"), duatNumber);
+    }
+
     private static Specification<Duat> equalsIfPresent(String field, Object value) {
         return (root, query, builder) -> value == null ? null : builder.equal(root.get(field), value);
+    }
+
+    private static Specification<Duat> equalsCitizenIdIfPresent(UUID citizenId) {
+        return (root, query, builder) -> citizenId == null
+                ? null
+                : builder.equal(root.get("citizen").get("id"), citizenId);
     }
 
     private static Specification<Duat> greaterThanOrEqualIfPresent(java.time.Instant value) {
